@@ -1,4 +1,4 @@
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -19,3 +19,13 @@ class CreateTaskArgs(BaseModel):
         if not value.strip():
             raise ValueError("Text must contain a non-whitespace character.")
         return value
+
+
+def create_task_args_json_schema() -> dict[str, Any]:
+    """Return the input JSON Schema for CreateTaskArgs.
+
+    Callers can modify their copy without affecting later calls. Validate
+    incoming arguments with CreateTaskArgs.model_validate, which also rejects
+    whitespace-only text that satisfies the schema's length bounds.
+    """
+    return CreateTaskArgs.model_json_schema(mode="validation")
