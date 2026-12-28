@@ -12,7 +12,7 @@ from moonlight.tool_registry import (
 )
 
 
-_ToolHandler = Callable[[BaseModel], Awaitable[dict[str, Any]]]
+ToolHandler = Callable[[BaseModel], Awaitable[dict[str, Any]]]
 ToolErrorCode = Literal["TOOL_UNAVAILABLE", "INVALID_ARGUMENTS", "TOOL_FAILED"]
 
 
@@ -60,7 +60,7 @@ def _validate_arguments(spec: ToolSpec, arguments: dict[str, Any]) -> BaseModel:
 async def _invoke_handler(
     tool_name: str,
     validated_arguments: BaseModel,
-    handlers: Mapping[str, _ToolHandler],
+    handlers: Mapping[str, ToolHandler],
 ) -> dict[str, Any]:
     handler = handlers.get(tool_name)
     if not callable(handler):
@@ -73,7 +73,7 @@ async def dispatch_tool(
     tool_name: str,
     arguments: dict[str, Any],
     *,
-    handlers: Mapping[str, _ToolHandler],
+    handlers: Mapping[str, ToolHandler],
     granted_permissions: frozenset[str],
 ) -> dict[str, Any]:
     """Authorize and dispatch decoded arguments using trusted application inputs.
@@ -87,7 +87,8 @@ async def dispatch_tool(
     return await _invoke_handler(tool_name, validated_arguments, handlers)
 
 
-def _failure(code: ToolErrorCode) -> ToolFailure:
+def tool_failure(code: ToolErrorCode) -> ToolFailure:
+    """Build a canonical failure for a trusted package-level ToolErrorCode constant."""
     return {"ok": False, "error": {"code": code, "message": _ERROR_MESSAGES[code]}}
 
 
@@ -95,7 +96,7 @@ async def dispatch_tool_result(
     tool_name: str,
     arguments: dict[str, Any],
     *,
-    handlers: Mapping[str, _ToolHandler],
+    handlers: Mapping[str, ToolHandler],
     granted_permissions: frozenset[str],
 ) -> ToolCallResult:
     """Dispatch with fixed failure codes and internal-only success data.
@@ -106,28 +107,28 @@ async def dispatch_tool_result(
     try:
         spec = _resolve_authorized_tool(tool_name, granted_permissions)
     except (KeyError, PermissionError):
-        return _failure("TOOL_UNAVAILABLE")
+        return tool_failure("TOOL_UNAVAILABLE")
     except TypeError:
-        return _failure("TOOL_FAILED" if type(tool_name) is str else "TOOL_UNAVAILABLE")
+        return tool_failure("TOOL_FAILED" if type(tool_name) is str else "TOOL_UNAVAILABLE")
     except Exception:
-        return _failure("TOOL_FAILED")
+        return tool_failure("TOOL_FAILED")
 
     try:
         validated_arguments = _validate_arguments(spec, arguments)
     except ValidationError:
-        return _failure("INVALID_ARGUMENTS")
+        return tool_failure("INVALID_ARGUMENTS")
     except TypeError:
-        return _failure("TOOL_FAILED" if type(arguments) is dict else "INVALID_ARGUMENTS")
+        return tool_failure("TOOL_FAILED" if type(arguments) is dict else "INVALID_ARGUMENTS")
     except Exception:
-        return _failure("TOOL_FAILED")
+        return tool_failure("TOOL_FAILED")
 
     try:
         result = await _invoke_handler(tool_name, validated_arguments, handlers)
     except Exception:
-        return _failure("TOOL_FAILED")
+        return tool_failure("TOOL_FAILED")
 
     if type(result) is not dict:
-        return _failure("TOOL_FAILED")
+        return tool_failure("TOOL_FAILED")
     return {"ok": True, "result": result}
 
 
@@ -161,7 +162,7 @@ def serialize_tool_result(outcome: ToolCallResult) -> str:
 
         for canonical_code, canonical_message in _ERROR_MESSAGES.items():
             if code == canonical_code and message == canonical_message:
-                public_outcome = _failure(canonical_code)
+                public_outcome = tool_failure(canonical_code)
                 break
         else:
             raise ValueError("Invalid tool result")
