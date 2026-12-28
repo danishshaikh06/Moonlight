@@ -9,20 +9,37 @@ from moonlight.tool_registry import TOOL_REGISTRY
 _ToolHandler = Callable[[BaseModel], Awaitable[dict[str, Any]]]
 
 
+def _is_permission_string(value: object) -> bool:
+    return type(value) is str and value != "" and value == value.strip()
+
+
 async def dispatch_tool(
     tool_name: str,
     arguments: dict[str, Any],
     *,
     handlers: Mapping[str, _ToolHandler],
+    granted_permissions: frozenset[str],
 ) -> dict[str, Any]:
-    """Dispatch decoded arguments to a handler bound by trusted application code.
+    """Authorize and dispatch decoded arguments using trusted application inputs.
 
-    Errors and cancellation propagate to the internal caller. Authorization
-    must be enforced by the application before operational use.
+    The application supplies handler bindings and a fresh snapshot of effective
+    permissions separately from tool arguments. Errors and cancellation
+    propagate to the internal caller.
     """
     if type(tool_name) is not str:
         raise TypeError("tool_name must be a string")
     spec = TOOL_REGISTRY[tool_name]
+
+    if type(granted_permissions) is not frozenset or any(
+        not _is_permission_string(permission) for permission in granted_permissions
+    ):
+        raise TypeError("Invalid granted permissions")
+
+    required_permission = spec.required_permission
+    if not _is_permission_string(required_permission):
+        raise RuntimeError("Invalid tool permission configuration")
+    if required_permission not in granted_permissions:
+        raise PermissionError("Tool permission denied")
 
     if type(arguments) is not dict:
         raise TypeError("arguments must be a dictionary")
