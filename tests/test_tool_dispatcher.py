@@ -9,7 +9,7 @@ from pydantic import BaseModel, ValidationError
 
 from moonlight import tool_dispatcher
 from moonlight.schemas import CreateTaskArgs
-from moonlight.tool_dispatcher import dispatch_tool
+from moonlight.tool_dispatcher import ToolCallResult, dispatch_tool, dispatch_tool_result
 from moonlight.tool_registry import TOOL_REGISTRY
 
 
@@ -21,6 +21,19 @@ VALID_PAYLOAD = {
 }
 CREATE_GRANTS = frozenset({"tasks:create"})
 WAIT_TIMEOUT = 5
+
+UNAVAILABLE_RESULT = {
+    "ok": False,
+    "error": {"code": "TOOL_UNAVAILABLE", "message": "Tool unavailable."},
+}
+INVALID_ARGUMENTS_RESULT = {
+    "ok": False,
+    "error": {"code": "INVALID_ARGUMENTS", "message": "Invalid tool arguments."},
+}
+FAILED_RESULT = {
+    "ok": False,
+    "error": {"code": "TOOL_FAILED", "message": "Tool execution failed."},
+}
 
 
 class RecordingHandler:
@@ -632,3 +645,400 @@ class ToolDispatcherTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertIs(authorized_task.result(), authorized.result)
         self.assertEqual([call.model_dump() for call in authorized.calls], [VALID_PAYLOAD])
+
+    def assert_failure_result(self, outcome: ToolCallResult, expected: dict[str, Any]) -> None:
+        self.assertEqual(outcome, expected)
+        self.assertIs(outcome["ok"], False)
+        self.assertEqual(json.loads(json.dumps(outcome)), outcome)
+
+    async def test_e01_preserves_success_payload_by_identity(self) -> None:
+        payloads = ({}, {"ok": False, "error": "handler data", "result": {"nested": True}})
+        for handler_result in payloads:
+            with self.subTest(empty=not handler_result):
+                recorder = RecordingHandler(handler_result)
+                outcome = await dispatch_tool_result(
+                    "create_task", VALID_PAYLOAD.copy(),
+                    handlers={"create_task": recorder}, granted_permissions=CREATE_GRANTS,
+                )
+                self.assertIs(outcome["ok"], True)
+                self.assertEqual(set(outcome), {"ok", "result"})
+                self.assertIs(outcome["result"], handler_result)
+                self.assertEqual(len(recorder.calls), 1)
+                self.assertIs(type(recorder.calls[0]), CreateTaskArgs)
+                self.assertEqual(recorder.calls[0].model_dump(), VALID_PAYLOAD)
+
+    async def test_e02_rejects_invalid_and_unknown_tool_names(self) -> None:
+        class NameSubclass(str):
+            pass
+
+        for name in (None, NameSubclass("create_task"), "", "unknown"):
+            with self.subTest(name=name, name_type=type(name).__name__):
+                recorder = RecordingHandler({})
+                outcome = await dispatch_tool_result(
+                    name, VALID_PAYLOAD.copy(),
+                    handlers={"create_task": recorder, name: recorder},
+                    granted_permissions=CREATE_GRANTS,
+                )
+                self.assert_failure_result(outcome, UNAVAILABLE_RESULT)
+                self.assertEqual(recorder.calls, [])
+
+    async def test_e03_denies_before_validation_or_binding_lookup(self) -> None:
+        class UnreadableBindings(dict):
+            def __init__(self, recorder: RecordingHandler) -> None:
+                super().__init__(create_task=recorder)
+                self.reads: list[tuple[str, str]] = []
+
+            def get(self, key: str, default: Any = None) -> Any:
+                self.reads.append(("get", key))
+                raise AssertionError("Read handler binding")
+
+            def __getitem__(self, key: str) -> Any:
+                self.reads.append(("index", key))
+                raise AssertionError("Read handler binding")
+
+        for grants in (frozenset(), frozenset({"tasks:read"})):
+            cases = (
+                ("valid", VALID_PAYLOAD.copy()),
+                ("invalid dict", dict(VALID_PAYLOAD, priority="urgent")),
+                ("invalid container", []),
+            )
+            for case, arguments in cases:
+                with self.subTest(grants=grants, arguments=case):
+                    recorder = RecordingHandler({})
+                    bindings = UnreadableBindings(recorder)
+                    outcome = await dispatch_tool_result(
+                        "create_task", arguments, handlers=bindings, granted_permissions=grants
+                    )
+                    self.assert_failure_result(outcome, UNAVAILABLE_RESULT)
+                    self.assertEqual(bindings.reads, [])
+                    self.assertEqual(recorder.calls, [])
+
+    async def test_e04_treats_malformed_grants_as_execution_failure(self) -> None:
+        invalid_grants = (None, {"tasks:create"}, "tasks:create", frozenset({"tasks:create", ""}))
+        for grants in invalid_grants:
+            with self.subTest(grants=grants):
+                recorder = RecordingHandler({})
+                outcome = await dispatch_tool_result(
+                    "create_task", {}, handlers={"create_task": recorder},
+                    granted_permissions=grants,
+                )
+                self.assert_failure_result(outcome, FAILED_RESULT)
+                self.assertEqual(recorder.calls, [])
+
+    async def test_e05_rejects_non_plain_argument_dictionaries(self) -> None:
+        class DictSubclass(dict):
+            pass
+
+        for arguments in (None, [], json.dumps(VALID_PAYLOAD), DictSubclass(VALID_PAYLOAD)):
+            with self.subTest(container=type(arguments).__name__):
+                recorder = RecordingHandler({})
+                outcome = await dispatch_tool_result(
+                    "create_task", arguments, handlers={"create_task": recorder},
+                    granted_permissions=CREATE_GRANTS,
+                )
+                self.assert_failure_result(outcome, INVALID_ARGUMENTS_RESULT)
+                self.assertEqual(recorder.calls, [])
+
+    async def test_e06_applies_model_rules_and_accepts_inclusive_bounds(self) -> None:
+        missing_title = VALID_PAYLOAD.copy()
+        del missing_title["title"]
+        cases = (
+            ("empty", {}),
+            ("missing title", missing_title),
+            ("short title", dict(VALID_PAYLOAD, title="x" * 4)),
+            ("long title", dict(VALID_PAYLOAD, title="x" * 121)),
+            ("blank title", dict(VALID_PAYLOAD, title=" " * 5)),
+            ("priority", dict(VALID_PAYLOAD, priority="urgent")),
+            ("forged grants", dict(VALID_PAYLOAD, granted_permissions=["tasks:create"])),
+        )
+        for case, arguments in cases:
+            with self.subTest(arguments=case):
+                recorder = RecordingHandler({})
+                outcome = await dispatch_tool_result(
+                    "create_task", arguments, handlers={"create_task": recorder},
+                    granted_permissions=CREATE_GRANTS,
+                )
+                self.assert_failure_result(outcome, INVALID_ARGUMENTS_RESULT)
+                self.assertEqual(recorder.calls, [])
+
+        for length in (5, 120):
+            with self.subTest(valid_title_length=length):
+                recorder = RecordingHandler({})
+                arguments = dict(VALID_PAYLOAD, title="x" * length)
+                outcome = await dispatch_tool_result(
+                    "create_task", arguments, handlers={"create_task": recorder},
+                    granted_permissions=CREATE_GRANTS,
+                )
+                self.assertEqual(outcome, {"ok": True, "result": recorder.result})
+                self.assertIs(outcome["ok"], True)
+                self.assertIs(outcome["result"], recorder.result)
+                self.assertEqual(len(recorder.calls), 1)
+                self.assertEqual(recorder.calls[0].model_dump(), arguments)
+
+    async def test_e07_classifies_binding_faults_after_validation(self) -> None:
+        failed_lookups: list[str] = []
+
+        class BrokenBindings(dict):
+            def get(self, key: str, default: Any = None) -> Any:
+                failed_lookups.append(key)
+                raise KeyError(key)
+
+        unrelated = RecordingHandler({})
+        cases = (
+            ("missing", VALID_PAYLOAD.copy(), {"unrelated": unrelated}, FAILED_RESULT),
+            ("noncallable", VALID_PAYLOAD.copy(), {"create_task": None}, FAILED_RESULT),
+            (
+                "failed lookup",
+                VALID_PAYLOAD.copy(),
+                BrokenBindings(create_task=unrelated),
+                FAILED_RESULT,
+            ),
+            ("invalid arguments", {}, {"unrelated": unrelated}, INVALID_ARGUMENTS_RESULT),
+        )
+        for case, arguments, bindings, expected in cases:
+            with self.subTest(binding=case):
+                outcome = await dispatch_tool_result(
+                    "create_task", arguments, handlers=bindings, granted_permissions=CREATE_GRANTS
+                )
+                self.assert_failure_result(outcome, expected)
+                self.assertEqual(unrelated.calls, [])
+        self.assertEqual(failed_lookups, ["create_task"])
+
+    async def test_e08_classifies_handler_exceptions_by_stage(self) -> None:
+        with self.assertRaises(ValidationError) as invalid:
+            CreateTaskArgs.model_validate(dict(VALID_PAYLOAD, title=" " * 5))
+        failures = (
+            KeyError("handler data"),
+            PermissionError("handler data"),
+            TypeError("handler data"),
+            RuntimeError("handler data"),
+            invalid.exception,
+        )
+        for failure in failures:
+            with self.subTest(error_type=type(failure).__name__):
+                recorder = RecordingHandler({})
+
+                async def failing_handler(arguments: BaseModel) -> dict[str, Any]:
+                    await recorder(arguments)
+                    raise failure
+
+                outcome = await dispatch_tool_result(
+                    "create_task", VALID_PAYLOAD.copy(),
+                    handlers={"create_task": failing_handler}, granted_permissions=CREATE_GRANTS,
+                )
+                self.assert_failure_result(outcome, FAILED_RESULT)
+                self.assertEqual(len(recorder.calls), 1)
+
+    async def test_e09_rejects_handler_outputs_that_are_not_plain_dicts(self) -> None:
+        class DictSubclass(dict):
+            pass
+
+        for handler_result in (None, [], "handler data", DictSubclass()):
+            with self.subTest(output_type=type(handler_result).__name__):
+                recorder = RecordingHandler({})
+
+                async def invalid_output_handler(arguments: BaseModel) -> Any:
+                    await recorder(arguments)
+                    return handler_result
+
+                outcome = await dispatch_tool_result(
+                    "create_task", VALID_PAYLOAD.copy(),
+                    handlers={"create_task": invalid_output_handler},
+                    granted_permissions=CREATE_GRANTS,
+                )
+                self.assert_failure_result(outcome, FAILED_RESULT)
+                self.assertEqual(len(recorder.calls), 1)
+
+    async def test_e10_exposes_only_fixed_failure_details(self) -> None:
+        class UnformattableError(Exception):
+            def __str__(self) -> str:
+                raise AssertionError("Exception formatted with str")
+
+            def __repr__(self) -> str:
+                raise AssertionError("Exception formatted with repr")
+
+        unknown_name = "sentinel-unknown-tool"
+        unrelated_grant = "sentinel-unrelated-grant"
+        invalid_value = "sentinel-invalid-priority"
+        extra_key = "sentinel-extra-key"
+        handler_detail = "sentinel-handler-detail"
+        sentinels = (unknown_name, unrelated_grant, invalid_value, extra_key, handler_detail)
+        cases = (
+            ("unknown", unknown_name, VALID_PAYLOAD.copy(), CREATE_GRANTS, UNAVAILABLE_RESULT),
+            (
+                "denied", "create_task", VALID_PAYLOAD.copy(),
+                frozenset({unrelated_grant}), UNAVAILABLE_RESULT,
+            ),
+            (
+                "bad field", "create_task", dict(VALID_PAYLOAD, priority=invalid_value),
+                CREATE_GRANTS, INVALID_ARGUMENTS_RESULT,
+            ),
+            (
+                "extra field", "create_task", {**VALID_PAYLOAD, extra_key: True},
+                CREATE_GRANTS, INVALID_ARGUMENTS_RESULT,
+            ),
+        )
+        for case, name, arguments, grants, expected in cases:
+            with self.subTest(rejection=case):
+                recorder = RecordingHandler({})
+                outcome = await dispatch_tool_result(
+                    name, arguments, handlers={"create_task": recorder, name: recorder},
+                    granted_permissions=grants,
+                )
+                self.assert_failure_result(outcome, expected)
+                self.assertEqual(recorder.calls, [])
+                serialized = json.dumps(outcome)
+                for sentinel in sentinels:
+                    self.assertNotIn(sentinel, serialized)
+
+        for failure in (RuntimeError(handler_detail), UnformattableError(handler_detail)):
+            with self.subTest(error_type=type(failure).__name__):
+                recorder = RecordingHandler({})
+
+                async def failing_handler(arguments: BaseModel) -> dict[str, Any]:
+                    await recorder(arguments)
+                    raise failure
+
+                outcome = await dispatch_tool_result(
+                    "create_task", VALID_PAYLOAD.copy(),
+                    handlers={"create_task": failing_handler}, granted_permissions=CREATE_GRANTS,
+                )
+                self.assert_failure_result(outcome, FAILED_RESULT)
+                self.assertEqual(len(recorder.calls), 1)
+                serialized = json.dumps(outcome)
+                for sentinel in sentinels:
+                    self.assertNotIn(sentinel, serialized)
+
+    async def test_e11_failure_dictionaries_are_fresh(self) -> None:
+        recorder = RecordingHandler({})
+        bindings = {"create_task": recorder}
+        first = await dispatch_tool_result(
+            "create_task", VALID_PAYLOAD.copy(), handlers=bindings, granted_permissions=frozenset()
+        )
+        self.assert_failure_result(first, UNAVAILABLE_RESULT)
+        self.assertEqual(recorder.calls, [])
+        first["error"]["message"] = "changed"
+        first["extra"] = True
+
+        second = await dispatch_tool_result(
+            "create_task", VALID_PAYLOAD.copy(), handlers=bindings, granted_permissions=frozenset()
+        )
+        self.assert_failure_result(second, UNAVAILABLE_RESULT)
+        self.assertIsNot(second, first)
+        self.assertIsNot(second["error"], first["error"])
+        self.assertEqual(recorder.calls, [])
+
+    async def test_e12_cancellation_propagates_without_a_result(self) -> None:
+        entered = asyncio.Event()
+        release = asyncio.Event()
+        recorder = RecordingHandler({})
+
+        async def waiting_handler(arguments: BaseModel) -> dict[str, Any]:
+            result = await recorder(arguments)
+            entered.set()
+            await release.wait()
+            return result
+
+        task = asyncio.create_task(
+            dispatch_tool_result(
+                "create_task", VALID_PAYLOAD.copy(),
+                handlers={"create_task": waiting_handler}, granted_permissions=CREATE_GRANTS,
+            )
+        )
+        try:
+            await asyncio.wait_for(entered.wait(), timeout=WAIT_TIMEOUT)
+            task.cancel()
+            with self.assertRaises(asyncio.CancelledError):
+                await asyncio.wait_for(task, timeout=WAIT_TIMEOUT)
+            self.assertTrue(task.cancelled())
+            self.assertEqual(len(recorder.calls), 1)
+        finally:
+            release.set()
+            if not task.done():
+                task.cancel()
+            await asyncio.wait_for(
+                asyncio.gather(task, return_exceptions=True), timeout=WAIT_TIMEOUT
+            )
+        self.assertTrue(task.done())
+
+    async def test_e13_keeps_concurrent_grants_and_results_isolated(self) -> None:
+        entered = asyncio.Event()
+        release = asyncio.Event()
+        allowed = RecordingHandler({"source": "allowed"})
+        denied = RecordingHandler({})
+        failed = RecordingHandler({})
+
+        async def waiting_handler(arguments: BaseModel) -> dict[str, Any]:
+            result = await allowed(arguments)
+            entered.set()
+            await release.wait()
+            return result
+
+        async def failing_handler(arguments: BaseModel) -> dict[str, Any]:
+            await failed(arguments)
+            raise PermissionError("Handler-side failure")
+
+        allowed_task = asyncio.create_task(
+            dispatch_tool_result(
+                "create_task", VALID_PAYLOAD.copy(),
+                handlers={"create_task": waiting_handler}, granted_permissions=CREATE_GRANTS,
+            )
+        )
+        try:
+            await asyncio.wait_for(entered.wait(), timeout=WAIT_TIMEOUT)
+            denied_result, failed_result = await asyncio.wait_for(
+                asyncio.gather(
+                    dispatch_tool_result(
+                        "create_task", VALID_PAYLOAD.copy(),
+                        handlers={"create_task": denied}, granted_permissions=frozenset(),
+                    ),
+                    dispatch_tool_result(
+                        "create_task", VALID_PAYLOAD.copy(),
+                        handlers={"create_task": failing_handler}, granted_permissions=CREATE_GRANTS,
+                    ),
+                ),
+                timeout=WAIT_TIMEOUT,
+            )
+            self.assert_failure_result(denied_result, UNAVAILABLE_RESULT)
+            self.assert_failure_result(failed_result, FAILED_RESULT)
+            self.assertIsNot(denied_result["error"], failed_result["error"])
+            self.assertEqual(denied.calls, [])
+            self.assertEqual(len(failed.calls), 1)
+            self.assertFalse(allowed_task.done())
+        finally:
+            release.set()
+            await asyncio.wait_for(
+                asyncio.gather(allowed_task, return_exceptions=True), timeout=WAIT_TIMEOUT
+            )
+
+        outcome = allowed_task.result()
+        self.assertEqual(outcome, {"ok": True, "result": allowed.result})
+        self.assertIs(outcome["ok"], True)
+        self.assertIs(outcome["result"], allowed.result)
+        self.assertEqual(len(allowed.calls), 1)
+
+    async def test_e14_requires_both_trusted_keywords(self) -> None:
+        recorder = RecordingHandler({})
+        bindings = {"create_task": recorder}
+        with self.subTest(keyword="handlers", use="omitted"):
+            with self.assertRaises(TypeError):
+                await dispatch_tool_result(
+                    "create_task", VALID_PAYLOAD.copy(), granted_permissions=CREATE_GRANTS
+                )
+            self.assertEqual(recorder.calls, [])
+        with self.subTest(keyword="granted_permissions", use="omitted"):
+            with self.assertRaises(TypeError):
+                await dispatch_tool_result("create_task", VALID_PAYLOAD.copy(), handlers=bindings)
+            self.assertEqual(recorder.calls, [])
+        with self.subTest(keyword="handlers", use="positional"):
+            with self.assertRaises(TypeError):
+                await dispatch_tool_result(
+                    "create_task", VALID_PAYLOAD.copy(), bindings, granted_permissions=CREATE_GRANTS
+                )
+            self.assertEqual(recorder.calls, [])
+        with self.subTest(keyword="granted_permissions", use="positional"):
+            with self.assertRaises(TypeError):
+                await dispatch_tool_result(
+                    "create_task", VALID_PAYLOAD.copy(), CREATE_GRANTS, handlers=bindings
+                )
+            self.assertEqual(recorder.calls, [])
