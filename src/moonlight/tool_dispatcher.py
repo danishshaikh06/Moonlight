@@ -4,7 +4,12 @@ from typing import Any, Literal, TypedDict
 
 from pydantic import BaseModel, ValidationError
 
-from moonlight.tool_registry import TOOL_REGISTRY, ToolSpec
+from moonlight.tool_registry import (
+    TOOL_REGISTRY,
+    ToolSpec,
+    permission_allows,
+    validate_granted_permissions,
+)
 
 
 _ToolHandler = Callable[[BaseModel], Awaitable[dict[str, Any]]]
@@ -35,24 +40,13 @@ _ERROR_MESSAGES: dict[ToolErrorCode, str] = {
 }
 
 
-def _is_permission_string(value: object) -> bool:
-    return type(value) is str and value != "" and value == value.strip()
-
-
 def _resolve_authorized_tool(tool_name: str, granted_permissions: frozenset[str]) -> ToolSpec:
     if type(tool_name) is not str:
         raise TypeError("tool_name must be a string")
     spec = TOOL_REGISTRY[tool_name]
 
-    if type(granted_permissions) is not frozenset or any(
-        not _is_permission_string(permission) for permission in granted_permissions
-    ):
-        raise TypeError("Invalid granted permissions")
-
-    required_permission = spec.required_permission
-    if not _is_permission_string(required_permission):
-        raise RuntimeError("Invalid tool permission configuration")
-    if required_permission not in granted_permissions:
+    validate_granted_permissions(granted_permissions)
+    if not permission_allows(spec, granted_permissions):
         raise PermissionError("Tool permission denied")
     return spec
 
