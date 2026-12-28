@@ -18,7 +18,7 @@ Build a scoped model request and process one proposed tool call through validati
 | 05 | Enforce application-supplied permissions | 04 | Denied calls stop before validation and binding lookup | Accepted |
 | 06 | Return standardized tool errors | 05 | Failures reflect the stage that raised them | Accepted |
 | 07 | Serialize outcomes without exposing handler data | 06 | Only the four approved JSON outcomes leave the formatter | Accepted |
-| 08 | Build a provider-independent request with a role prompt, scoped context, permission-filtered tools and an input budget | 01–05 | Two roles receive different context and tools. Oversized input is rejected. [Verification report](task-08/task_completed_summary.md) | Completed · Awaiting Dan’s acceptance |
+| 08 | Build a provider-independent request with a role prompt, scoped context, permission-filtered tools and an input budget | 01–05 | Two roles receive different context and tools. Oversized input is rejected. [Verification report](task-08/task_completed_summary.md) | Accepted |
 | 09 | Integrate one model-response fixture with the request, dispatcher and serializer | 01–08 | Decode one decision, authorize, invoke once or reject, and return safe JSON | Awaiting separate instruction |
 
 Dan approved Task 08 implementation after reviewing the contract and understanding report. After verification and the completion report, Dan separately approved updating the checklist records.
