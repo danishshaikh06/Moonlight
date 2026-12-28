@@ -1,4 +1,34 @@
-# Moonlight Module 01 completion record for Tasks 01–09
+# Moonlight · Module 01 · LLM basics for agents
+
+**Checklist status — COMPLETED · 9 of 9 tasks accepted**  
+**Module review — Awaiting Dan’s approval of closeout and progression**  
+[Locked checklist · Revision 1](checklist.md) · [Reviewed GitHub revision 38a6183](https://github.com/danishshaikh06/Moonlight/tree/38a6183172355961a85ad49a1b963827a369152d)
+
+## What Moonlight can now do
+
+Moonlight can process one simulated tool decision offline. The application supplies a role, task context, token budget, current permissions and trusted handlers. The worker sees a scoped request. Only a tool advertised in that request and still authorized at execution can run. The caller receives a status-only acknowledgment or a fixed error. Handler data stays internal.
+
+The final review found no blocking defects within the locked scope. Dan accepted Task 09 after the independent review. The earlier record of permission to update documentation is distinct from that acceptance. No additional assignment or progression is authorized by this report.
+
+## Integration evidence against the locked demonstration
+
+| Promised behavior | Evidence from the reviewed implementation and Dan’s reported tests |
+|---|---|
+| Build a scoped request and enforce the budget before the responder | M01–M14 and U01–U02, U18. With 100 tokens and 20 reserved, 80 fit and 81 stopped before the responder. |
+| Process one valid simulated decision | U01 observed a grant read, one count, one response, a fresh grant read and one typed handler invocation. The response was `{"ok":true}`. |
+| Reject hidden, forged or revoked authority | U03–U05 and U13. Altering the offered tools after request construction did not expand authority. Revocation prevented handler entry. |
+| Reject malformed decisions and invalid arguments | U06–U10 exercised duplicate keys, nonfinite numbers, malformed envelopes, the 65,536-character boundary and schema checks. Rejections returned INVALID_ARGUMENTS. |
+| Bound failures and preserve cancellation | U11–U12 and U14–U18. Handler failures returned TOOL_FAILED without replay. Trusted callback errors and cancellation propagated. Concurrent turns kept independent state. |
+
+The [turn implementation](../../../src/moonlight/tool_turn.py) and [integration tests](../../../tests/test_tool_turn.py) demonstrate the connection across components. TOOL_UNAVAILABLE covers hidden, unknown and denied tools. This result gives no evidence that a task was persisted.
+
+## Verification and approval history
+
+Dan’s final reported run passed **118 of 118** tests, including 100 earlier cases and 18 new integration cases. The focused run passed **18 of 18**. Both exited 0 with zero failures, errors or skips. The focused cases are included in the full total. The planner reviewed the source, changes and evidence without executing project tests. All three Task 09 implementation and test fingerprints matched the committed files. Local uncommitted state was not inspected.
+
+Dan approved the nine-task reconciliation as Revision 1 on 28 December 2026. It superseded earlier eight-task estimates and preserved Tasks 01–07. Tasks 08 and 09 separately covered request construction and integration. Both received explicit acceptance after review. No later scope revision was identified. The original task record follows. Its opening reference to seven tasks concerns Tasks 01–07.
+
+## Task outcomes and original approval record
 
 Dan authorized recording these seven tasks together. [Locked checklist, Revision 1](checklist.md) records Tasks 01–06 as accepted in the prior planning record and Task 07 as explicitly accepted by Dan after review. The linked task reports record the separate implementation approvals, reviewed file versions, and verification evidence.
 
@@ -17,3 +47,15 @@ Dan authorized recording these seven tasks together. [Locked checklist, Revision
 Dan separately approved Task 08 implementation after reviewing the contract and understanding report. Dan approved this checklist update after the Task 08 completion report was written.
 
 Dan approved Task 09 implementation after reviewing its contract and understanding report, then separately approved recording the outcome after the completion report was written.
+
+## Remaining limitations and risks
+
+- The responder and handler are local fixtures. Live provider behavior, actual provider token accounting, persistent task creation and the repeating agent loop remain unverified and outside this checklist.
+- Trusted application code still owns identity, project scope, prompt selection, fact filtering and permission issuance. Filtering a tool list does not authenticate the caller or isolate Python code.
+- A handler can have side effects before failure. One invocation per turn provides no cross-turn deduplication, rollback or safe retry guarantee.
+- Status-only success does not provide an identifier for a follow-up operation. Additional model-visible fields need an approved disclosure contract.
+- The historical Task 01 exit code was inferred. Task 06’s two exceptional fallback paths were inspected only. These distinctions are preserved in the task records.
+
+## Decision Approved
+
+This Checklist Summary is approved by Dan 
