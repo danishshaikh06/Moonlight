@@ -1,0 +1,24 @@
+# Moonlight Module 01 Task 06 understanding report
+
+1. **Task ID and objective.** Module 01, Task 06 of 08 gives the future agent loop a predictable internal result for a decoded tool request while preserving the raw dispatcher’s exception behavior.
+2. **Observable functionality.** `dispatch_tool_result` takes the same inputs as `dispatch_tool`, including both trusted keyword-only inputs. Success returns `{"ok": True, "result": handler_result}` with the original exact built-in dictionary by identity. Failures return fresh dictionaries with one fixed code and message pair: `TOOL_UNAVAILABLE` and “Tool unavailable.”, `INVALID_ARGUMENTS` and “Invalid tool arguments.”, or `TOOL_FAILED` and “Tool execution failed.” Unknown and denied calls share a response to avoid explicitly revealing registry membership. Python binding errors, cancellation and process-control signals still propagate.
+3. **Implementation approach.** After approval, extract `_resolve_authorized_tool`, `_validate_arguments` and async `_invoke_handler` from the current dispatcher, retaining its order and exception behavior. Both entry points call those helpers once per applicable stage. The result entry point catches errors within their originating stage, distinguishes the two `TypeError` cases using the relevant exact built-in type, and checks the handler result after invocation. Add the specified `Literal`, `TypedDict` and union shapes and a private `_failure` factory backed by the fixed message table.
+4. **Existing files to modify.** After implementation approval, edit `src/moonlight/tool_dispatcher.py` for the shared stages and result API, and `tests/test_tool_dispatcher.py` for E01–E14.
+5. **New files.** Create `docs/implementation/module-01/task-06/task_summary.md` during the understanding stage and its sibling `task_completed_summary.md` after reviewing Dan’s evidence or when documenting a blocker. No deletions.
+6. **Engineering practices.** D12 shows that a handler can raise `KeyError` or `ValidationError` after invocation. A blanket mapper could mistake either for a lookup or input rejection and prompt a repeat of an operation that already ran. Keep exception handling narrow, build failures from fixed strings without inspecting exceptions, preserve the direct await and let cancellation and other exceptions outside `Exception` propagate. [Python 3.11 asyncio exceptions](https://docs.python.org/3.11/library/asyncio-exceptions.html)
+7. **Exclusions.** No live callers, provider integration, success sanitization, new mocks or registry patches, logging, retries, production timeouts, dependency changes or changes to the registry, schemas, CLI or prior records.
+8. **Tests and commands for Dan.** Preserve D01–D15 and P01–P12, including P10’s existing patch. Add exactly 14 async methods. E01–E06 cover success identity, tool and grant errors, rejection order and input validation. E07–E11 cover binding and handler errors, invalid return types, fixed failure shapes, disclosure and fresh responses. E12–E14 cover cancellation, concurrent isolation and keyword binding. Assert exact failure dictionaries, `ok is False`, JSON round trips and invocation counts. Run both commands from the repository root in WSL with uv and the locked Python environment.
+
+   ```bash
+   uv run --locked python -m unittest discover -s tests -p 'test_tool_dispatcher.py' -v
+   echo $?
+   uv run --locked python -m unittest discover -s tests -p 'test_*.py' -v
+   echo $?
+   ```
+
+   Expect 41 focused and 74 total passing, both with exit code zero and no failures, errors or skips. Record reviewed revision and file fingerprints, commands, test IDs and counts, exit codes and sanitized failures.
+9. **Expected results.** The result API preserves authorization and input precedence, classifies handler-stage errors as execution failures, and keeps output and grants isolated across calls. The raw API preserves exception identity and authorized dispatch behavior. Completion requires both reports, separate implementation approval and Dan’s evidence matching the reviewed files.
+10. **Checkout and technical concerns.** HEAD and local `origin/main` match `9abf610010b1320ecb6d0c88a5856a56a1536476`. There were no tracked changes, and the Task 06 contract was the sole untracked file before this report. No applicable nested rulebook, module checklist, operational caller, pre-existing result shape or competing adapter was found. The dispatcher and test blob IDs match the Task 05 completion report. The project targets Python 3.11 and locks Pydantic 2.14.4 and pydantic-core 2.50.5. The wrapper’s malformed-registry-metadata and unexpected-validator fallbacks are inspection-only. Success data remains internal, and an execution failure gives no rollback or retry guarantee.
+11. **Proposed deviations.** None.
+
+**Awaiting Dan’s approval to implement this task.**
