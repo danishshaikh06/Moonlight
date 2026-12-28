@@ -1,3 +1,4 @@
+import json
 from collections.abc import Awaitable, Callable, Mapping
 from typing import Any, Literal, TypedDict
 
@@ -134,3 +135,43 @@ async def dispatch_tool_result(
     if type(result) is not dict:
         return _failure("TOOL_FAILED")
     return {"ok": True, "result": result}
+
+
+def _has_two_plain_string_keys(value: object) -> bool:
+    return type(value) is dict and len(value) == 2 and all(type(key) is str for key in value)
+
+
+def serialize_tool_result(outcome: ToolCallResult) -> str:
+    """Format a completed dispatch outcome supplied by trusted application code.
+
+    Return compact JSON containing only the success status or a canonical failure.
+    Successful handler fields stay internal. A malformed envelope raises
+    ValueError at the formatting boundary and conveys no execution outcome.
+    """
+    if not _has_two_plain_string_keys(outcome) or "ok" not in outcome:
+        raise ValueError("Invalid tool result")
+
+    status = outcome["ok"]
+    public_outcome: dict[str, bool] | ToolFailure
+    if status is True and "result" in outcome and type(outcome["result"]) is dict:
+        public_outcome = {"ok": True}
+    elif status is False and "error" in outcome:
+        error = outcome["error"]
+        if not _has_two_plain_string_keys(error) or "code" not in error or "message" not in error:
+            raise ValueError("Invalid tool result")
+
+        code = error["code"]
+        message = error["message"]
+        if type(code) is not str or type(message) is not str:
+            raise ValueError("Invalid tool result")
+
+        for canonical_code, canonical_message in _ERROR_MESSAGES.items():
+            if code == canonical_code and message == canonical_message:
+                public_outcome = _failure(canonical_code)
+                break
+        else:
+            raise ValueError("Invalid tool result")
+    else:
+        raise ValueError("Invalid tool result")
+
+    return json.dumps(public_outcome, separators=(",", ":"), ensure_ascii=True, allow_nan=False)
