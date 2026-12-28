@@ -163,16 +163,24 @@ Never use a completion status to conceal missing verification. Record “None”
 After Dan has reviewed all completed tasks in the checklist, the planner prepares `checklist_completion_summary.md` with an overview, each task’s outcome, files and components implemented, delivered functionality, evidence, known issues, limitations and final checklist status. Dan must explicitly approve progression to the next module.
 
 ## 9. Planner Documentation Access Restriction
-The file planner.md is exclusively reserved for the Moonlight Planner Agent.
+The following file is exclusively reserved for the Moonlight Planner Agent:
+PLANNER.md
+
+Repository location: /home/danish/projects/Multi-Agent-System/moonlight/PLANNER.md
 
 The Coding Agent is strictly prohibited from:
 
--Reading or opening planner.md.
--Using its contents as implementation instructions.
--Referencing or reproducing its planning procedures.
--Modifying, deleting or overwriting it.
--The Coding Agent must use the following authoritative documents instead:
+Reading or opening PLANNER.md.
+Using its contents as implementation instructions.
+Referencing or reproducing its planning procedures.
+Modifying, deleting or overwriting it.
 
-If a task appears to require information available only in planner.md, stop and request clarification from Dan.
+The Coding Agent must use the following authoritative documents instead:
 
-Do not access planner.md unless Dan explicitly authorizes an exception.
+AGENTS.md for repository engineering instructions.
+The specifically assigned and Dan-approved task.md for implementation requirements.
+Applicable nested AGENTS.md files for directory-specific instructions.
+
+If a task appears to require information available only in PLANNER.md, stop and request clarification from Dan.
+
+Do not access PLANNER.md unless Dan explicitly authorizes an exception.
