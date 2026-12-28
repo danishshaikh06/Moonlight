@@ -1,0 +1,26 @@
+# Moonlight Module 01 Task 09 understanding report
+
+1. **Task ID and objective.** Module 01, Task 09 of 09 connects the existing request builder, registry, dispatcher and serializer for one offline tool turn through `run_tool_turn`.
+2. **Observable functionality.** Validate the two callbacks, read initial grants, build and budget one scoped request, capture its advertised names, and await one responder with that request alone. Decode one plain string of at most 65,536 Python characters into the exact `name` and `arguments` envelope. A valid advertised name proceeds with a fresh grant read and at most one handler invocation. Each returned outcome goes through the existing serializer once.
+3. **Implementation approach.** After separate approval, recheck the checkout and promote `_ToolHandler` to `ToolHandler` for the trusted bindings annotation and `_failure` to `tool_failure` for canonical local rejections using trusted error codes. In `tool_turn.py`, use `json.loads` with an object-pairs hook for duplicate keys at every depth, `parse_constant` to reject nonstandard numbers, and a finite check in `parse_float` for overflow. Leave integer decoding to Python. Check the protocol before visibility. The captured set prevents mutation or later grants from adding tools to the original offer, and the dispatcher uses the second grant read to enforce revocation before argument validation. [Python 3.11 JSON decoder](https://docs.python.org/3.11/library/json.html#json.loads)
+4. **Existing files to modify.** Change only the two symbol names, their references and the factory docstring in `src/moonlight/tool_dispatcher.py`. Updates to `docs/implementation/module-01/checklist.md` and `docs/implementation/module-01/checklist_completion_summary.md` require separate approval after the completion report.
+5. **New files.** Create this report at the understanding stage. After approval, create `src/moonlight/tool_turn.py` for the public function and private decoder, and `tests/test_tool_turn.py` for its offline tests. Create the sibling `task_completed_summary.md` after reviewing evidence or for a documented blocker. No deletions.
+6. **Engineering practices.** Keep the name snapshot and both grant reads local. Catch only `ValueError` and `RecursionError` around decoding. Preserve original callback and serializer errors, cancellation and dispatcher outcomes. Test the real boundaries with deterministic callbacks, bounded async waits and cleanup in `finally`. [Python 3.11 asyncio exceptions](https://docs.python.org/3.11/library/asyncio-exceptions.html)
+7. **Exclusions.** No second model call, retry, batch, free-text branch, permissive decoding, nested re-decoding, raw decision logging, or handler payload disclosure. No provider, network, persistence, real handler, dependency or CLI change, package export, Git write, test execution by the coding agent, or Module 02 work.
+8. **Tests and commands for Dan.** Write exactly 18 offline `IsolatedAsyncioTestCase` methods with subtests for variants and literal expected output strings. U01–U05 cover the successful event order, budget edge, unknown and hidden names, revocation and forged visibility. U06–U10 cover invalid documents, invalid envelopes, ambiguous JSON, the character cap and real argument validation. U11–U14 cover binding, result, handler and callback failures. U15–U18 cover cancellation, concurrent turns, binding checks and counter failure. Inspect decoder scope, single dispatch and serializer exception propagation manually. Preserve all prior tests.
+
+   Run from `/home/danish/projects/Multi-Agent-System/moonlight` in WSL with uv and the locked environment.
+
+   ```bash
+   uv run --locked python -m unittest discover -s tests -p 'test_tool_turn.py' -v
+   echo $?
+   uv run --locked python -m unittest discover -s tests -p 'test_*.py' -v
+   echo $?
+   ```
+
+   Expect 18 focused and 118 total passes, both exiting `0` with no failures, errors or skips. Record reviewed revision and fingerprints and request actual IDs, counts, warnings, exits and sanitized failures.
+9. **Expected results.** A–E require one budgeted fixture call, original visibility and fresh authority, one bounded and unambiguous decision, preserved output policy and cancellation, and the complete offline demonstration with matching test evidence. Invalid protocol yields `INVALID_ARGUMENTS`. A well-formed hidden name or revoked grant yields `TOOL_UNAVAILABLE`. Dispatch retains the existing stage-specific error mapping. Successful execution returns status-only JSON.
+10. **Checkout and concerns.** Local `HEAD` and `origin/main` match the planning baseline `7c16bda59f6555f7ba12a9f40e64056ece6a9e83`. There were no staged or unstaged tracked changes. The Task 09 contract was the only untracked file before this report. The checklist records Task 08 as accepted, and its 100 passing tests are historical evidence. No nested rulebook, competing turn helper or external consumer of either private dispatcher name was found in the checkout. The lock retains Pydantic 2.14.4 and pydantic-core 2.50.5. The character cap applies to the offline fixture response and is independent of the request's token budget.
+11. **Proposed deviations.** None.
+
+**Awaiting Dan’s approval to implement this task.**
