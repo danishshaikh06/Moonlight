@@ -1,8 +1,8 @@
-import json
 from collections.abc import Awaitable, Callable, Mapping
-from math import isfinite
-from typing import Any, NoReturn
+from typing import Any
 
+from moonlight.decision_json import MAX_DECISION_CHARS as MAX_DECISION_CHARS
+from moonlight.decision_json import decode_decision_object
 from moonlight.model_request import AgentContext, ModelRequest, build_model_request
 from moonlight.tool_dispatcher import (
     ToolCallResult,
@@ -13,37 +13,9 @@ from moonlight.tool_dispatcher import (
 )
 
 
-MAX_DECISION_CHARS = 65_536
-
-
-def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
-    if len({key for key, _ in pairs}) != len(pairs):
-        raise ValueError("Repeated decision key")
-    return dict(pairs)
-
-
-def _reject_constant(_value: str) -> NoReturn:
-    raise ValueError("Invalid decision number")
-
-
-def _finite_float(value: str) -> float:
-    number = float(value)
-    if not isfinite(number):
-        raise ValueError("Invalid decision number")
-    return number
-
-
 def _decode_decision(response: str) -> tuple[str, dict[str, Any]]:
-    if type(response) is not str or len(response) > MAX_DECISION_CHARS:
-        raise ValueError("Invalid tool decision")
-
-    decision = json.loads(
-        response,
-        object_pairs_hook=_unique_object,
-        parse_constant=_reject_constant,
-        parse_float=_finite_float,
-    )
-    if type(decision) is not dict or decision.keys() != {"name", "arguments"}:
+    decision = decode_decision_object(response)
+    if decision.keys() != {"name", "arguments"}:
         raise ValueError("Invalid tool decision")
     name = decision["name"]
     arguments = decision["arguments"]
