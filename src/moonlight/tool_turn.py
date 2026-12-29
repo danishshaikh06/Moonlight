@@ -52,6 +52,11 @@ def _decode_decision(response: str) -> tuple[str, dict[str, Any]]:
     return name, arguments
 
 
+def _require_callable(value: object, error: str) -> None:
+    """Raise TypeError with a fixed message if value is not callable."""
+    if not callable(value):
+        raise TypeError(error)
+
 async def run_tool_turn(
     context: AgentContext,
     *,
@@ -71,7 +76,10 @@ async def run_tool_turn(
 
     Decode failures become fixed argument errors. Callback and serializer
     errors and cancellation propagate. The turn never retries a call.
-    """
+    """    
+    _require_callable(get_grants, "Invalid grant reader")
+    _require_callable(respond, "Invalid responder")
+
     request = build_model_request(
         context,
         granted_permissions=get_grants(),
@@ -81,8 +89,8 @@ async def run_tool_turn(
     )
     # The fixture can mutate the request after it has seen the original offer.
     advertised_names = frozenset(tool["name"] for tool in request["tools"])
-    response = await respond(request)
 
+    response = await respond(request)
     outcome: ToolCallResult
     try:
         name, arguments = _decode_decision(response)
