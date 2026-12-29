@@ -72,11 +72,6 @@ async def run_tool_turn(
     Decode failures become fixed argument errors. Callback and serializer
     errors and cancellation propagate. The turn never retries a call.
     """
-    if not callable(get_grants):
-        raise TypeError("Invalid grant reader")
-    if not callable(respond):
-        raise TypeError("Invalid responder")
-
     request = build_model_request(
         context,
         granted_permissions=get_grants(),
