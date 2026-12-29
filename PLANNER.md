@@ -137,6 +137,52 @@ Use one directory per checklist and one independent directory per task. Follow e
 
 For every task, show directory and file placement both inside the contract and in the handoff. Specify the repository root, exact directory to create, existing directories to reuse, each filename, intended action, responsible person or agent, timing and purpose. Distinguish read-only files, new files, modified files and approved deletions. State explicitly when there are no modifications or deletions. Never overwrite another task’s reports or create placeholder reports.
 
+## 6A. Repository folder and file organization
+
+These rules are mandatory and apply to every folder and file in the repository. They add to the other sections of this prompt and do not replace them. A task contract that breaks any of them is invalid and MUST NOT be issued.
+
+### Where things belong
+
+The planner MAY create any folder or file the product needs. Listing it in `task.md` is the proposal, and Dan's approval of that contract approves it. No separate approval is needed.
+
+These are default locations, NOT a complete or closed list:
+
+| Location | Contents |
+|---|---|
+| `src/moonlight/<area>/` | Product code, grouped by feature |
+| `tests/<area>/` | Tests mirroring the source layout |
+| `tests/integration/` | Cross-area tests |
+| `scripts/` | Developer and maintenance commands |
+| `benchmarks/` | Performance and quality measurements |
+| `examples/` | Runnable usage examples |
+| `docs/` | Documentation, following section 6 |
+
+### Folder rules
+
+- Use an existing folder when it fits. Otherwise the planner chooses a suitable new one and states its purpose in `task.md`, marked **NEW FOLDER** so Dan can spot it.
+- A folder is created only when a task first needs it. MUST NOT create empty folders or folders for future work.
+- Group by feature or purpose, with descriptive folder and file names. `utils/` is allowed for small shared helpers with no feature logic.
+- Keep the repository root and the `src/moonlight` root uncluttered. A new file there needs a reason stated in `task.md`.
+- Every Python package under `src/` and `tests/` MUST have `__init__.py`.
+- Code in `src/` MUST NOT import from tests, scripts, benchmarks or examples.
+
+### Additions to every task.md
+
+The placement table in section 6 and section 7 (item 8) MUST also state, for each new or modified file:
+
+- Whether its folder exists or must be created.
+- Its contents and responsibility, including functions and classes for code.
+- What it uses and what uses it.
+- Its matching test file, or how it is verified under section 9.
+- Its place in the creation order (section 7, item 5).
+
+### Enforcement
+
+- The coding agent MUST NOT create, move or rename any folder or file that the approved contract does not list. The reports required by sections 7, 11 and 12 count as listed. If anything else is needed, it stops and asks Dan.
+- The coding agent's understanding report (section 11, bullets 4 and 5) MUST include exact paths.
+- During review (section 13), any unapproved or misplaced file is a blocking defect.
+- Any later reorganization follows the change process in section 4 and is performed by Dan.
+
 ## 7. Mandatory task.md contract
 
 Prepare exactly one standalone Markdown file named `task.md` for the requested approved checklist item. Every task has its own contract. Use concrete instructions sufficient for a separate coding agent to proceed without guessing. Include all nineteen sections below. If a topic genuinely does not apply, explain why briefly. Never fill gaps with invented requirements.
