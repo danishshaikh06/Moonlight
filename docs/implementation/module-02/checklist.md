@@ -1,0 +1,42 @@
+# Moonlight · Module 02 · Agent Fundamentals
+
+**LOCKED · Revision 1 · 12 tasks**  
+Dan approved the complete sequence on 29 December 2026 after approving Module 01 closeout and progression. Dan subsequently requested Task 01 planning. No implementation is authorized by this lock.
+
+## Objective and baseline
+
+Turn the accepted single-turn workflow into a bounded single-agent runtime. A worker should plan an assignment, select a ready step, act within its authority, use observations and stop with an explicit outcome.
+
+The [Module 01 record](../module-01/checklist_completion_summary.md) covers nine accepted tasks and 118 reported passing tests. Its pending progression note predates Dan’s approval in conversation. The reviewed [main revision b05afc4](https://github.com/danishshaikh06/Moonlight/tree/b05afc4145ead80d6d6c8838d004035671982718) provides AgentContext, build_model_request, ToolSpec, TOOL_REGISTRY, dispatch_tool_result, serialize_tool_result and run_tool_turn. Reuse these boundaries and preserve the single-turn behavior.
+
+## Approved sequence
+
+Dependencies below are within Module 02 unless marked M01. Every task requires its own instruction, contract, understanding review, implementation approval and acceptance.
+
+| ID | Assignment | What it delivers | Builds on | Verification |
+|---|---|---|---|---|
+| 01 | Agent Definition and Registry | Reusable agent identities, responsibilities and trusted prompts | M01 context and registry conventions | Resolve known definitions and reject unknown IDs |
+| 02 | Agent Permission Policies | Application-owned agent permission dictionary and effective grant function | 01, M01 permissions | Restrict and revoke grants without model control |
+| 03 | Agent Execution Context | Run identity, execution limits and task-scoped authority around the existing context | 01–02, M01 AgentContext | Independent runs keep their identities and authority separate |
+| 04 | Agent Decision Schema | Distinct tool, final-answer and blocked decisions | 03, M01 tool decision | Reject malformed or ambiguous variants |
+| 05 | Planning and Task Decomposition | Structured steps and prerequisite relationships | 03–04 | Reject invalid references and cycles |
+| 06 | Dependency Evaluation | Determine which steps are ready, blocked or completed | 05 | Unmet prerequisites prevent premature execution |
+| 07 | Short-Term Memory | Bounded run history of actions, observations and progress | 03–06, M01 request limits | Keep runs isolated and respect context limits |
+| 08 | Long-Term Memory Boundary | Scoped in-memory storage and retrieval of approved reusable knowledge | 03, 07 | Reuse approved knowledge across runs without project leakage |
+| 09 | Execution Budgets and Stop Conditions | Step, token, cost, duration and repeated-action limits | 03, 07–08 | Prevent another action when a limit is reached |
+| 10 | Agent Loop and ReAct Execution | Repeat bounded decisions, actions and observations through existing tool infrastructure | 04–09, M01 turn | Complete a deterministic multi-turn assignment |
+| 11 | Agent Termination and Failure Handling | Distinguish completion, cancellation, blockage, failure and exhausted budgets | 09–10 | Each terminal outcome stops further execution without unsafe replay |
+| 12 | End-to-End Agent Integration | Demonstrate the integrated single-agent runtime and regression coverage | 01–11 | Dan verifies the full demonstration below |
+
+## Completion demonstration
+
+Use a deterministic responder and in-memory handlers to plan a user authentication feature. Resolve the agent and effective grants, scope its assignment, decompose the work, select only ready steps, invoke authorized tools, record safe observations and continue to a structured outcome. Demonstrate permission denial, cancellation, malformed decisions, unmet dependencies and budget exhaustion. Show that the recorded outcome agrees with observed calls and that previous behavior remains covered.
+
+The approved design uses agents on demand, an asynchronous Python loop, bounded run memory, scoped in-memory cross-run knowledge and conservative configurable usage accounting. Exclude live model reliability claims, production routing, multi-agent coordination, cross-agent communication, persistent orchestration, production databases, distributed execution and deployment. Durable storage is deferred. Do not install later-module frameworks for this checklist.
+
+## Change and evidence history
+
+- Revision 1, 29 December 2026. Dan approved all 12 tasks in the stated order. Task 01 requested for planning. No Module 02 task accepted at issue.
+- Preserve this baseline. Present proposed changes, rationale and impact to Dan before revising the list. Keep task IDs and prior decisions intact.
+- After each task report, the coding agent must request separate approval for module record updates. Record test evidence, independent review and Dan’s acceptance separately. The planner prepares final closeout after all 12 acceptances.
+- Task 01 implementation is **Completed, awaiting Dan’s acceptance**. Dan approved implementation after reviewing the contract and understanding report. He ran 12 focused tests and 130 full-suite tests, both with exit `0` and zero failures, errors or skips. The coding agent reviewed the implementation against the contract and matched the file fingerprints to the test handoff. Dan separately approved recording the outcome after the report was written. [Task 01 verification report](task-01/task_completed_summary.md)
