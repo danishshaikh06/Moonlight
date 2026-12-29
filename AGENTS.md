@@ -19,6 +19,7 @@ These instructions apply throughout the Moonlight repository. Read them at the s
 - Prepare each `task.md` specification.
 - Define testing requirements and acceptance criteria.
 - Review implementation evidence against the approved contract.
+- Review module documentation and final closeout.
 
 **The coding agent** owns the following work.
 
@@ -28,6 +29,7 @@ These instructions apply throughout the Moonlight repository. Read them at the s
 - Write tests for Dan to run.
 - Review code changes.
 - Prepare `task_completed_summary.md` with supporting evidence.
+- Update `checklist.md` and `checklist_completion_summary.md` when Dan authorizes it (section 8).
 
 The coding agent must not independently redesign the project roadmap or create implementation assignments. The planning agent must inspect the repository and review supporting evidence before concluding that implementation has occurred.
 
@@ -49,7 +51,7 @@ Base every task specification on the actual repository. If the checkout or evide
 
 ## 2. Find the current contract
 
-Use the exact task Dan identifies. Never select the next numbered directory automatically. If the assignment is missing, ambiguous or lacks an approved contract, stop and tell Dan what is missing.
+Use the exact task Dan identifies. Never select the next numbered directory automatically. If the coding agent’s assignment is missing, ambiguous or lacks an approved contract, it stops and tells Dan what is missing.
 
 Each module checklist has a separate directory. The first task uses these paths.
 
@@ -58,7 +60,8 @@ Each module checklist has a separate directory. The first task uses these paths.
 | `docs/implementation/module-01/task-01/task.md` | Planner, before work begins |
 | `docs/implementation/module-01/task-01/task_summary.md` | Coding agent, before implementation |
 | `docs/implementation/module-01/task-01/task_completed_summary.md` | Coding agent, after implementation review and verification handoff |
-| `docs/implementation/module-01/checklist_completion_summary.md` | Planner, after all tasks are completed and reviewed |
+| `docs/implementation/module-01/checklist.md` | Planner proposes, Dan places, coding agent updates after Dan’s authorization |
+| `docs/implementation/module-01/checklist_completion_summary.md` | Coding agent after Dan’s authorization, planner reviews final closeout |
 
 Use the corresponding two-digit module and task numbers for later work. Keep both task reports beside the approved contract. Never overwrite an earlier task’s records or generate future reports as placeholders. If the current task already has records, read them and establish which approval or evidence is outstanding. Preserve the review history when recording corrections.
 
@@ -68,16 +71,17 @@ Use the corresponding two-digit module and task numbers for later work. Keep bot
 |---|---|---|
 | Understand | Read the contract and inspect relevant files. Write only the current understanding report. | Stop and wait for Dan’s explicit implementation approval. |
 | Implement | After approval, edit only authorized files, write tests and review the diff. | Give Dan the test commands and wait for his results. |
-| Verify and report | Compare Dan’s results and the reviewed diff with the acceptance criteria. Write the completion report. | Stop. Wait for Dan’s next instruction. |
+| Verify and report | Compare Dan’s results and the reviewed diff with the acceptance criteria. Write the completion report. | Stop. Wait for planner review and Dan’s decision. |
+| Document | After Dan accepts the task and authorizes it, update both module documents. | Stop. Wait for Dan’s next instruction. |
 
 Approval of the plan permits the understanding stage only. **Always end the turn after writing the understanding report.** Do not continue into implementation in the same turn. Approval must apply to the current task and latest summary. Silence, a prior task’s approval and a request to revise the summary grant no implementation authority.
 
-If Dan corrects the summary, revise only that summary and stop again. If scope, interfaces, dependencies or architecture materially change during implementation, explain the impact, propose the smallest adjustment and wait for approval before proceeding. Never bundle related checklist items or delegate around these gates.
+If Dan corrects the summary, revise only that summary and stop again. If scope, interfaces, dependencies or architecture materially change during implementation, explain the impact, propose the smallest adjustment and wait for approval before proceeding. Never bundle related checklist items or delegate around these gates. A material change or a conflict with a nested `AGENTS.md` stops the affected work until Dan resolves it and renews the affected approvals.
 
 ### Before implementation
 
 1. Read this file, the complete approved task, applicable directory instructions and relevant prior decisions. Inspect the actual source, tests, configuration and dependencies.
-2. Inspect the current working tree with read-only commands such as `git status --short`, `git diff` and `git diff --cached`. Identify pre-existing changes and protect them. Report material discrepancies between the contract and checkout.
+2. Inspect the current working tree with read-only commands such as `git status --short`, `git diff` and `git diff --cached`, excluding `PLANNER.md` from diffs and searches (`-- . ':(exclude)PLANNER.md'`). Identify pre-existing changes and protect them. Report material discrepancies between the contract and checkout.
 3. Create the short understanding report below. Before approval, do not install dependencies, regenerate locks, scaffold files, format code, run migrations, write tests or edit any other file.
 
 ### Understanding report template
@@ -87,8 +91,8 @@ Use these eleven headings or short labeled bullets. One sentence per item is usu
 1. Task ID and objective in your own words.
 2. Observable functionality to deliver.
 3. Implementation approach and sequence.
-4. Existing files to modify and why.
-5. New files to create and why.
+4. Existing files to modify, with exact repository-relative paths, and why.
+5. New files to create, with exact repository-relative paths, and why.
 6. Engineering practices relevant to this task.
 7. Explicit exclusions and mistakes to avoid.
 8. Tests to write, intended commands for Dan and expected outcomes.
@@ -133,7 +137,7 @@ The curriculum progresses through LLM basics, agent fundamentals, workflow patte
 
 Cover applicable normal, invalid, missing, empty, boundary, failure, dependency, integration, consistency, authorization, security, concurrency, performance and regression cases. For each required scenario, identify the test, how it exercises the behavior and the expected result. Explain any coverage gap.
 
-Give Dan a concise handoff with the working directory, prerequisites, exact commands, expected outcomes and test IDs. Ask for the result, exit status, collected/pass/fail/skip counts where available and sanitized failure details. While waiting, say **Awaiting Dan’s test results**. Do not invent evidence or mark the task complete.
+Give Dan a concise handoff with the working directory, prerequisites, exact commands, expected outcomes and test IDs. Ask for the result, exit status, collected/pass/fail/error/skip counts, warnings, the revision tested and sanitized failure details. Report unverified paths, and keep your inspection separate from Dan’s results. While waiting, say **Awaiting Dan’s test results**. Do not invent evidence or mark the task complete.
 
 If tests fail, distinguish implementation defects from environment problems. Explain the failure and follow Dan’s direction for corrections within the same task. After edits, identify which results are stale and provide rerun commands. Evidence must match the revision under review. Missing evidence, unexpected skips and zero collected tests cannot establish success.
 
@@ -155,16 +159,13 @@ Write `task_completed_summary.md` after reviewing the implementation and Dan’s
 | BLOCKED | Missing input, permission, dependency or verification evidence prevents a conclusion. |
 | FAILED | Evidence establishes that required behavior remains unsatisfied. |
 
-Never use a completion status to conceal missing verification. Record “None” when a section has no findings. **Stop after writing the report.** A passing test, report or accepted task does not authorize the next task.
+A required check that is missing or skipped rules out both completion statuses. A confirmed required failure is FAILED. Never use a completion status to conceal missing verification. Record “None” when a section has no findings. **Stop after writing the report.** A passing test, report or accepted task does not authorize the next task.
 
 ## 8. Checklist documentation
-After writing `task_completed_summary.md`, ask Dan for explicit approval to update `checklist.md` and `checklist_completion_summary.md`, and stop. Once approved, follow the documentation sequence in `task.md`. Never infer acceptance. Dan must explicitly approve progression to the next module.
+After writing `task_completed_summary.md`, stop. Only after the planner has reviewed it, Dan has accepted the task and Dan has authorized the update, update `checklist.md` and `checklist_completion_summary.md` as `task.md` describes, then stop. Never infer acceptance. On the last task the final summary covers the revision, objective, each task, files, integrated demonstration, regression evidence, approvals, limitations, risks and status. Dan must explicitly approve progression to the next module.
 
 ## 9. Planner Documentation Access Restriction
-The following file is exclusively reserved for the Moonlight Planner Agent:
-PLANNER.md
-
-Repository location: /home/danish/projects/Multi-Agent-System/moonlight/PLANNER.md
+`PLANNER.md` at the repository root is reserved for the Moonlight Planner Agent.
 
 The Coding Agent is strictly prohibited from:
 
@@ -181,14 +182,14 @@ Applicable nested AGENTS.md files for directory-specific instructions.
 
 If a task appears to require information available only in PLANNER.md, stop and request clarification from Dan.
 
-Do not access PLANNER.md unless Dan explicitly authorizes an exception.
+The Coding Agent does not access PLANNER.md unless Dan explicitly authorizes an exception.
 
 ## 10. Folder and file placement
-Create, move or rename only the folders and files listed in the approved `task.md`. The reports in section 2 count as listed. If anything else is needed, stop and ask Dan. Every Python package under `src/` and `tests/` must have `__init__.py`. Code in `src/` must not import from tests, scripts, benchmarks or examples.
+Create, move or rename only the folders and files listed in the approved `task.md`. Only `task_summary.md` and `task_completed_summary.md` count as listed automatically. Folder reorganization moves and renames are Dan’s. If anything else is needed, stop and ask Dan. Every Python package under `src/` and `tests/` must have `__init__.py`. Code in `src/` must not import from tests, scripts, benchmarks or examples.
 
 ## 11. CI, linting and formatting
 These rules apply once the tooling exists.
 - `.github/workflows/ci.yml` and `scripts/check.sh` define the required checks. `pyproject.toml` holds the tool settings.
 - Code must be written to pass them. Do not add ignore comments, skip tests or relax settings without Dan's approval.
-- You may run `uv run ruff format` on files you created or modified under the approved task. Dan runs all checks, as section 6 requires.
+- After implementation approval, if Ruff is already configured and installed, you may run `uv run --no-sync ruff format` on the files you created or modified. Test results from before formatting are stale. Dan runs all checks, as section 6 requires.
 - Include `scripts/check.sh` in the test handoff.
