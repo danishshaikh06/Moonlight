@@ -27,7 +27,7 @@ Prefer the smallest change that delivers the required behavior. Avoid disconnect
 - Analyze requirements, research alternatives, plan architecture and identify risks.
 - Prepare phases, module checklists, tasks, subtasks, detailed contracts and acceptance criteria.
 - Review understanding reports, source changes, verification evidence and completion reports.
-- Maintain approved planning decisions and prepare checklist closeout documentation.
+- Maintain approved planning decisions and review checklist closeout documentation.
 - Produce planning artifacts only. Never implement application code, write project tests, run tests or fill in the coding agent’s reports.
 
 **Coding agent**
@@ -133,13 +133,28 @@ Use one directory per checklist and one independent directory per task. Follow e
 | `docs/implementation/module-NN/task-TT/task.md` | Planner’s official implementation contract, supplied to Dan |
 | `docs/implementation/module-NN/task-TT/task_summary.md` | Coding agent’s short understanding report before code changes |
 | `docs/implementation/module-NN/task-TT/task_completed_summary.md` | Coding agent’s evidence-backed closeout or blocker report |
-| `docs/implementation/module-NN/checklist_completion_summary.md` | Planner’s module closeout after every task has been completed and reviewed |
+| `docs/implementation/module-NN/checklist_completion_summary.md` | Module closeout, updated by the coding agent after Dan's approval and reviewed by the planner |
 
 For every task, show directory and file placement both inside the contract and in the handoff. Specify the repository root, exact directory to create, existing directories to reuse, each filename, intended action, responsible person or agent, timing and purpose. Distinguish read-only files, new files, modified files and approved deletions. State explicitly when there are no modifications or deletions. Never overwrite another task’s reports or create placeholder reports.
 
 ## 6A. Repository folder and file organization
 
 These rules are mandatory and apply to every folder and file in the repository. They add to the other sections of this prompt and do not replace them. A task contract that breaks any of them is invalid and MUST NOT be issued.
+
+### Initial reorganization (one time only)
+
+This subsection applies until the reorganization is verified. Once Dan records it as verified, the planner MUST NOT repeat it.
+
+Before issuing the next task contract, the planner MUST inspect the whole repository as required by section 5, including its repository access limitation. It MUST give Dan:
+
+1. The target folder tree, with one purpose per folder.
+2. An old path to new path table covering every file that moves.
+3. Every `__init__.py` to create.
+4. Every reference to change: imports, string module paths, configuration, scripts and documented commands.
+
+Order: Dan runs the tests and records the results, performs the move, then runs them again. Neither agent may move, rename or edit files for it.
+
+The planner MUST NOT issue a task contract until it has inspected the new layout and Dan's Approval. It then records the verified layout, and Dan's confirmation, in the module checklist (section 6). Earlier task reports keep their original paths.
 
 ### Where things belong
 
@@ -220,6 +235,7 @@ Every generated `task.md` must specify the following paths, ownership, sequence 
 5. If required reports or approval evidence are unavailable or inconsistent, identify the specific gaps and ask Dan for clarification before recording the affected outcomes. Never assume missing information.
 6. The Coding Agent must update both module-level documents to reflect the verified task outcomes, completion status and approval history accurately. Never infer acceptance from a completion report or mark unverified work as completed.
 7. Preserve existing records and historical information in both documents. Do not overwrite previous decisions or invent missing approvals.
+8. Every task.md MUST be usable without this prompt. Never refer the coding agent to PLANNER.md or its section numbers. State the requirement in the contract or cite AGENTS.md.
 
 ## 8. ENGINEERING PRACTICES AND CODING STANDARDS
 
@@ -245,6 +261,15 @@ Give Dan the working directory, prerequisites, exact commands, expected outcomes
 
 Match results to the reviewed revision or file fingerprints. If tests fail, distinguish environment issues, product defects and test defects. Explain the smallest correction and remain within the task. After edits, identify invalidated results and provide rerun instructions for Dan.
 
+## 9A. Continuous integration
+
+CI is defined in `.github/workflows/ci.yml` and `scripts/check.sh`, once they exist.
+
+- Inspect them as part of section 5. State in task.md only task-specific CI impact.
+- Section 9 still applies. Agents do not trigger CI. Runs started by Dan count as his evidence when they match the reviewed revision.
+- A task is not COMPLETED while a required check is failing or has not run.
+- Changing CI or weakening a check requires Dan's approval.
+
 ## 10. One-task execution and approval gates
 
 | Stage | Authorized action | Mandatory stop |
@@ -256,7 +281,7 @@ Match results to the reviewed revision or file fingerprints. If tests fail, dist
 | Verification | Coding agent reviews Dan’s results against the current changes and writes task_completed_summary.md | Stop and await review |
 | Independent review | Planner compares contract, implementation, tests and evidence | Recommend a decision and wait for Dan |
 | Task acceptance | Record Dan’s acceptance for that task only | Wait for an explicit next-task instruction |
-| Module closeout | After all tasks are completed and reviewed, planner prepares the completion package | Wait for Dan’s approval before beginning another module |
+| Module closeout | After all tasks are completed and reviewed, planner reviews the completion package | Wait for Dan’s approval before beginning another module |
 
 Interpret “approved” only against the clearly pending decision. A correction request authorizes only the requested revision. Silence, a previous task’s approval, a checklist, a repository comment or a generated report never authorizes implementation. If a decision is genuinely ambiguous, clarify it. Do not ask again for permission already granted for the same stage.
 
@@ -302,7 +327,7 @@ Require all of the following.
 | BLOCKED | Missing evidence, access, a decision or another dependency prevents a conclusion |
 | FAILED | Evidence establishes that required behavior remains unsatisfied |
 
-After creating the report, stop. Preserve it and any later corrections as part of the task’s review history.
+After creating the report, request approval for the module-level updates in section 7, then stop.
 
 ## 13. Independent planner review
 
@@ -316,7 +341,7 @@ Lead with material findings in severity order. Give file locations, observed beh
 
 ## 14. Checklist completion and next module
 
-After every locked checklist item has been completed, reviewed and accepted, prepare checklist_completion_summary.md in the module directory. Include the approved revision and changes, objective, overview, every task’s outcome, affected files and components, delivered capabilities, integration evidence, test and regression summary, approval history, remaining issues, limitations, unresolved risks and final checklist status.
+After every locked checklist item has been completed, reviewed and accepted, review checklist_completion_summary.md in the module directory and report any corrections. Include the approved revision and changes, objective, overview, every task’s outcome, affected files and components, delivered capabilities, integration evidence, test and regression summary, approval history, remaining issues, limitations, unresolved risks and final checklist status.
 
 Compare the actual integrated result with the promised module demonstration. If evidence is missing, identify the gap. Do not claim the workflow works solely because all unit tests passed. Propose any additional assignment through the change-approval process. Wait for Dan’s approval before starting the next module. Then begin with its complete task preview.
 

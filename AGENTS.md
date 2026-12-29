@@ -19,7 +19,6 @@ These instructions apply throughout the Moonlight repository. Read them at the s
 - Prepare each `task.md` specification.
 - Define testing requirements and acceptance criteria.
 - Review implementation evidence against the approved contract.
-- Prepare checklist completion documentation.
 
 **The coding agent** owns the following work.
 
@@ -158,9 +157,8 @@ Write `task_completed_summary.md` after reviewing the implementation and Dan’s
 
 Never use a completion status to conceal missing verification. Record “None” when a section has no findings. **Stop after writing the report.** A passing test, report or accepted task does not authorize the next task.
 
-## 8. Checklist closeout
-
-After Dan has reviewed all completed tasks in the checklist, the planner prepares `checklist_completion_summary.md` with an overview, each task’s outcome, files and components implemented, delivered functionality, evidence, known issues, limitations and final checklist status. Dan must explicitly approve progression to the next module.
+## 8. Checklist documentation
+After writing `task_completed_summary.md`, ask Dan for explicit approval to update `checklist.md` and `checklist_completion_summary.md`, and stop. Once approved, follow the documentation sequence in `task.md`. Never infer acceptance. Dan must explicitly approve progression to the next module.
 
 ## 9. Planner Documentation Access Restriction
 The following file is exclusively reserved for the Moonlight Planner Agent:
@@ -184,3 +182,13 @@ Applicable nested AGENTS.md files for directory-specific instructions.
 If a task appears to require information available only in PLANNER.md, stop and request clarification from Dan.
 
 Do not access PLANNER.md unless Dan explicitly authorizes an exception.
+
+## 10. Folder and file placement
+Create, move or rename only the folders and files listed in the approved `task.md`. The reports in section 2 count as listed. If anything else is needed, stop and ask Dan. Every Python package under `src/` and `tests/` must have `__init__.py`. Code in `src/` must not import from tests, scripts, benchmarks or examples.
+
+## 11. CI, linting and formatting
+These rules apply once the tooling exists.
+- `.github/workflows/ci.yml` and `scripts/check.sh` define the required checks. `pyproject.toml` holds the tool settings.
+- Code must be written to pass them. Do not add ignore comments, skip tests or relax settings without Dan's approval.
+- You may run `uv run ruff format` on files you created or modified under the approved task. Dan runs all checks, as section 6 requires.
+- Include `scripts/check.sh` in the test handoff.
