@@ -69,13 +69,13 @@ class ToolDispatcherTests(unittest.IsolatedAsyncioTestCase):
         recorder = RecordingHandler({})
         with self.assertRaises(ValidationError) as caught:
             await dispatch_tool(
-                "create_task", payload, handlers={"create_task": recorder},
+                "create_task",
+                payload,
+                handlers={"create_task": recorder},
                 granted_permissions=CREATE_GRANTS,
             )
         errors = caught.exception.errors(include_input=False)
-        self.assertCountEqual(
-            [(error["loc"], error["type"]) for error in errors], expected_errors
-        )
+        self.assertCountEqual([(error["loc"], error["type"]) for error in errors], expected_errors)
         self.assertEqual(recorder.calls, [])
 
     async def test_d01_dispatches_to_the_exact_handler_once(self) -> None:
@@ -103,7 +103,9 @@ class ToolDispatcherTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(original["title"]), 5)
         recorder = RecordingHandler({})
         result = await dispatch_tool(
-            "create_task", payload, handlers={"create_task": recorder},
+            "create_task",
+            payload,
+            handlers={"create_task": recorder},
             granted_permissions=CREATE_GRANTS,
         )
         self.assertEqual(len(recorder.calls), 1)
@@ -140,7 +142,9 @@ class ToolDispatcherTests(unittest.IsolatedAsyncioTestCase):
                     continue
                 recorder = RecordingHandler({})
                 await dispatch_tool(
-                    "create_task", payload, handlers={"create_task": recorder},
+                    "create_task",
+                    payload,
+                    handlers={"create_task": recorder},
                     granted_permissions=CREATE_GRANTS,
                 )
                 self.assertEqual(len(recorder.calls), 1)
@@ -195,7 +199,8 @@ class ToolDispatcherTests(unittest.IsolatedAsyncioTestCase):
                 recorder = RecordingHandler({})
                 with self.assertRaises(TypeError) as caught:
                     await dispatch_tool(
-                        "create_task", cast(dict[str, object], arguments),
+                        "create_task",
+                        cast(dict[str, object], arguments),
                         handlers={"create_task": recorder},
                         granted_permissions=CREATE_GRANTS,
                     )
@@ -211,7 +216,9 @@ class ToolDispatcherTests(unittest.IsolatedAsyncioTestCase):
                 recorder = RecordingHandler({})
                 with self.assertRaises(TypeError) as caught:
                     await dispatch_tool(
-                        cast(str, name), VALID_PAYLOAD.copy(), handlers={"create_task": recorder},
+                        cast(str, name),
+                        VALID_PAYLOAD.copy(),
+                        handlers={"create_task": recorder},
                         granted_permissions=CREATE_GRANTS,
                     )
                 self.assertEqual(str(caught.exception), "tool_name must be a string")
@@ -225,7 +232,9 @@ class ToolDispatcherTests(unittest.IsolatedAsyncioTestCase):
                     injected = RecordingHandler({})
                     with self.assertRaises(KeyError) as caught:
                         await dispatch_tool(
-                            name, payload, handlers={"create_task": registered, name: injected},
+                            name,
+                            payload,
+                            handlers={"create_task": registered, name: injected},
                             granted_permissions=CREATE_GRANTS,
                         )
                     self.assertEqual(caught.exception.args, (name,))
@@ -244,7 +253,8 @@ class ToolDispatcherTests(unittest.IsolatedAsyncioTestCase):
             with self.subTest(binding=binding):
                 with self.assertRaises(RuntimeError) as caught:
                     await dispatch_tool(
-                        "create_task", VALID_PAYLOAD.copy(),
+                        "create_task",
+                        VALID_PAYLOAD.copy(),
                         handlers=cast(Mapping[str, ToolHandler], handlers),
                         granted_permissions=CREATE_GRANTS,
                     )
@@ -297,7 +307,9 @@ class ToolDispatcherTests(unittest.IsolatedAsyncioTestCase):
 
         task = asyncio.create_task(
             dispatch_tool(
-                "create_task", VALID_PAYLOAD.copy(), handlers={"create_task": waiting_handler},
+                "create_task",
+                VALID_PAYLOAD.copy(),
+                handlers={"create_task": waiting_handler},
                 granted_permissions=CREATE_GRANTS,
             )
         )
@@ -339,13 +351,17 @@ class ToolDispatcherTests(unittest.IsolatedAsyncioTestCase):
 
         left_task = asyncio.create_task(
             dispatch_tool(
-                "create_task", left_payload, handlers={"create_task": left_handler},
+                "create_task",
+                left_payload,
+                handlers={"create_task": left_handler},
                 granted_permissions=CREATE_GRANTS,
             )
         )
         right_task = asyncio.create_task(
             dispatch_tool(
-                "create_task", right_payload, handlers={"create_task": right_handler},
+                "create_task",
+                right_payload,
+                handlers={"create_task": right_handler},
                 granted_permissions=CREATE_GRANTS,
             )
         )
@@ -382,7 +398,9 @@ class ToolDispatcherTests(unittest.IsolatedAsyncioTestCase):
         with self.subTest(binding="positional"):
             with self.assertRaises(TypeError):
                 await call_with_invalid_binding(
-                    "create_task", VALID_PAYLOAD.copy(), {"create_task": recorder},
+                    "create_task",
+                    VALID_PAYLOAD.copy(),
+                    {"create_task": recorder},
                     granted_permissions=CREATE_GRANTS,
                 )
         self.assertEqual(recorder.calls, [])
@@ -393,7 +411,9 @@ class ToolDispatcherTests(unittest.IsolatedAsyncioTestCase):
                 payload = VALID_PAYLOAD.copy()
                 recorder = RecordingHandler({"source": "offline recorder"})
                 result = await dispatch_tool(
-                    "create_task", payload, handlers={"create_task": recorder},
+                    "create_task",
+                    payload,
+                    handlers={"create_task": recorder},
                     granted_permissions=grants,
                 )
                 self.assertEqual(len(recorder.calls), 1)
@@ -407,7 +427,9 @@ class ToolDispatcherTests(unittest.IsolatedAsyncioTestCase):
                 recorder = RecordingHandler({})
                 with self.assertRaises(PermissionError) as caught:
                     await dispatch_tool(
-                        "create_task", VALID_PAYLOAD.copy(), handlers={"create_task": recorder},
+                        "create_task",
+                        VALID_PAYLOAD.copy(),
+                        handlers={"create_task": recorder},
                         granted_permissions=grants,
                     )
                 self.assertEqual(str(caught.exception), "Tool permission denied")
@@ -419,7 +441,9 @@ class ToolDispatcherTests(unittest.IsolatedAsyncioTestCase):
                 recorder = RecordingHandler({})
                 with self.assertRaises(PermissionError) as caught:
                     await dispatch_tool(
-                        "create_task", VALID_PAYLOAD.copy(), handlers={"create_task": recorder},
+                        "create_task",
+                        VALID_PAYLOAD.copy(),
+                        handlers={"create_task": recorder},
                         granted_permissions=frozenset({grant}),
                     )
                 self.assertEqual(str(caught.exception), "Tool permission denied")
@@ -460,7 +484,9 @@ class ToolDispatcherTests(unittest.IsolatedAsyncioTestCase):
                 recorder = RecordingHandler({})
                 with self.assertRaises(TypeError) as caught:
                     await dispatch_tool(
-                        "create_task", VALID_PAYLOAD.copy(), handlers={"create_task": recorder},
+                        "create_task",
+                        VALID_PAYLOAD.copy(),
+                        handlers={"create_task": recorder},
                         granted_permissions=cast(frozenset[str], grants),
                     )
                 self.assertEqual(str(caught.exception), "Invalid granted permissions")
@@ -476,7 +502,9 @@ class ToolDispatcherTests(unittest.IsolatedAsyncioTestCase):
                 recorder = RecordingHandler({})
                 with self.assertRaises(TypeError) as caught:
                     await dispatch_tool(
-                        "create_task", VALID_PAYLOAD.copy(), handlers={"create_task": recorder},
+                        "create_task",
+                        VALID_PAYLOAD.copy(),
+                        handlers={"create_task": recorder},
                         granted_permissions=frozenset({"tasks:create", cast(str, member)}),
                     )
                 self.assertEqual(str(caught.exception), "Invalid granted permissions")
@@ -508,7 +536,9 @@ class ToolDispatcherTests(unittest.IsolatedAsyncioTestCase):
                 handlers = UnreadableBindings(recorder)
                 with self.assertRaises(PermissionError) as caught:
                     await dispatch_tool(
-                        "create_task", cast(dict[str, object], payload), handlers=handlers,
+                        "create_task",
+                        cast(dict[str, object], payload),
+                        handlers=handlers,
                         granted_permissions=frozenset(),
                     )
                 self.assertEqual(str(caught.exception), "Tool permission denied")
@@ -526,8 +556,10 @@ class ToolDispatcherTests(unittest.IsolatedAsyncioTestCase):
                 recorder = RecordingHandler({})
                 with self.assertRaises(PermissionError) as caught:
                     await dispatch_tool(
-                        "create_task", {**VALID_PAYLOAD, field: value},
-                        handlers={"create_task": recorder}, granted_permissions=frozenset(),
+                        "create_task",
+                        {**VALID_PAYLOAD, field: value},
+                        handlers={"create_task": recorder},
+                        granted_permissions=frozenset(),
                     )
                 self.assertEqual(str(caught.exception), "Tool permission denied")
                 self.assertEqual(recorder.calls, [])
@@ -542,7 +574,9 @@ class ToolDispatcherTests(unittest.IsolatedAsyncioTestCase):
         with self.subTest(name_type="non-string"):
             with self.assertRaises(TypeError) as caught:
                 await dispatch_tool(
-                    cast(str, 1), cast(dict[str, object], []), handlers=handlers,
+                    cast(str, 1),
+                    cast(dict[str, object], []),
+                    handlers=handlers,
                     granted_permissions=cast(frozenset[str], None),
                 )
             self.assertEqual(str(caught.exception), "tool_name must be a string")
@@ -550,7 +584,9 @@ class ToolDispatcherTests(unittest.IsolatedAsyncioTestCase):
         with self.subTest(name_type="unknown string"):
             with self.assertRaises(KeyError) as caught:
                 await dispatch_tool(
-                    "unknown", cast(dict[str, object], []), handlers=handlers,
+                    "unknown",
+                    cast(dict[str, object], []),
+                    handlers=handlers,
                     granted_permissions=cast(frozenset[str], None),
                 )
             self.assertEqual(caught.exception.args, ("unknown",))
@@ -567,14 +603,18 @@ class ToolDispatcherTests(unittest.IsolatedAsyncioTestCase):
             with self.subTest(grant="original"):
                 with self.assertRaises(PermissionError) as caught:
                     await dispatch_tool(
-                        "create_task", VALID_PAYLOAD.copy(), handlers={"create_task": recorder},
+                        "create_task",
+                        VALID_PAYLOAD.copy(),
+                        handlers={"create_task": recorder},
                         granted_permissions=CREATE_GRANTS,
                     )
                 self.assertEqual(str(caught.exception), "Tool permission denied")
                 self.assertEqual(recorder.calls, [])
             with self.subTest(grant="changed"):
                 result = await dispatch_tool(
-                    "create_task", VALID_PAYLOAD.copy(), handlers={"create_task": recorder},
+                    "create_task",
+                    VALID_PAYLOAD.copy(),
+                    handlers={"create_task": recorder},
                     granted_permissions=frozenset({different_permission}),
                 )
                 self.assertIs(result, recorder.result)
@@ -589,8 +629,10 @@ class ToolDispatcherTests(unittest.IsolatedAsyncioTestCase):
                 ):
                     with self.assertRaises(RuntimeError) as caught:
                         await dispatch_tool(
-                            "create_task", VALID_PAYLOAD.copy(),
-                            handlers={"create_task": recorder}, granted_permissions=CREATE_GRANTS,
+                            "create_task",
+                            VALID_PAYLOAD.copy(),
+                            handlers={"create_task": recorder},
+                            granted_permissions=CREATE_GRANTS,
                         )
                 self.assertEqual(str(caught.exception), "Invalid tool permission configuration")
                 self.assertEqual(recorder.calls, [])
@@ -615,7 +657,9 @@ class ToolDispatcherTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(recorder.calls), 1)
         with self.assertRaises(PermissionError) as caught:
             await dispatch_tool(
-                "create_task", payload, handlers=handlers,
+                "create_task",
+                payload,
+                handlers=handlers,
                 granted_permissions=frozenset({private_grant}),
             )
         message = str(caught.exception)
@@ -648,7 +692,9 @@ class ToolDispatcherTests(unittest.IsolatedAsyncioTestCase):
 
         authorized_task = asyncio.create_task(
             dispatch_tool(
-                "create_task", VALID_PAYLOAD.copy(), handlers={"create_task": waiting_handler},
+                "create_task",
+                VALID_PAYLOAD.copy(),
+                handlers={"create_task": waiting_handler},
                 granted_permissions=CREATE_GRANTS,
             )
         )
@@ -657,7 +703,9 @@ class ToolDispatcherTests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(PermissionError) as caught:
                 await asyncio.wait_for(
                     dispatch_tool(
-                        "create_task", VALID_PAYLOAD.copy(), handlers={"create_task": denied},
+                        "create_task",
+                        VALID_PAYLOAD.copy(),
+                        handlers={"create_task": denied},
                         granted_permissions=frozenset(),
                     ),
                     timeout=WAIT_TIMEOUT,
@@ -685,8 +733,10 @@ class ToolDispatcherTests(unittest.IsolatedAsyncioTestCase):
             with self.subTest(empty=not handler_result):
                 recorder = RecordingHandler(handler_result)
                 outcome = await dispatch_tool_result(
-                    "create_task", VALID_PAYLOAD.copy(),
-                    handlers={"create_task": recorder}, granted_permissions=CREATE_GRANTS,
+                    "create_task",
+                    VALID_PAYLOAD.copy(),
+                    handlers={"create_task": recorder},
+                    granted_permissions=CREATE_GRANTS,
                 )
                 self.assertIs(outcome["ok"], True)
                 self.assertEqual(set(outcome), {"ok", "result"})
@@ -704,7 +754,8 @@ class ToolDispatcherTests(unittest.IsolatedAsyncioTestCase):
                 recorder = RecordingHandler({})
                 invalid_name = cast(str, name)
                 outcome = await dispatch_tool_result(
-                    invalid_name, VALID_PAYLOAD.copy(),
+                    invalid_name,
+                    VALID_PAYLOAD.copy(),
                     handlers={"create_task": recorder, invalid_name: recorder},
                     granted_permissions=CREATE_GRANTS,
                 )
@@ -736,8 +787,10 @@ class ToolDispatcherTests(unittest.IsolatedAsyncioTestCase):
                     recorder = RecordingHandler({})
                     bindings = UnreadableBindings(recorder)
                     outcome = await dispatch_tool_result(
-                        "create_task", cast(dict[str, object], arguments),
-                        handlers=bindings, granted_permissions=grants,
+                        "create_task",
+                        cast(dict[str, object], arguments),
+                        handlers=bindings,
+                        granted_permissions=grants,
                     )
                     self.assert_failure_result(outcome, UNAVAILABLE_RESULT)
                     self.assertEqual(bindings.reads, [])
@@ -749,7 +802,9 @@ class ToolDispatcherTests(unittest.IsolatedAsyncioTestCase):
             with self.subTest(grants=grants):
                 recorder = RecordingHandler({})
                 outcome = await dispatch_tool_result(
-                    "create_task", {}, handlers={"create_task": recorder},
+                    "create_task",
+                    {},
+                    handlers={"create_task": recorder},
                     granted_permissions=cast(frozenset[str], grants),
                 )
                 self.assert_failure_result(outcome, FAILED_RESULT)
@@ -763,7 +818,8 @@ class ToolDispatcherTests(unittest.IsolatedAsyncioTestCase):
             with self.subTest(container=type(arguments).__name__):
                 recorder = RecordingHandler({})
                 outcome = await dispatch_tool_result(
-                    "create_task", cast(dict[str, object], arguments),
+                    "create_task",
+                    cast(dict[str, object], arguments),
                     handlers={"create_task": recorder},
                     granted_permissions=CREATE_GRANTS,
                 )
@@ -786,7 +842,9 @@ class ToolDispatcherTests(unittest.IsolatedAsyncioTestCase):
             with self.subTest(arguments=case):
                 recorder = RecordingHandler({})
                 outcome = await dispatch_tool_result(
-                    "create_task", arguments, handlers={"create_task": recorder},
+                    "create_task",
+                    arguments,
+                    handlers={"create_task": recorder},
                     granted_permissions=CREATE_GRANTS,
                 )
                 self.assert_failure_result(outcome, INVALID_ARGUMENTS_RESULT)
@@ -797,7 +855,9 @@ class ToolDispatcherTests(unittest.IsolatedAsyncioTestCase):
                 recorder = RecordingHandler({})
                 arguments = dict(VALID_PAYLOAD, title="x" * length)
                 outcome = await dispatch_tool_result(
-                    "create_task", arguments, handlers={"create_task": recorder},
+                    "create_task",
+                    arguments,
+                    handlers={"create_task": recorder},
                     granted_permissions=CREATE_GRANTS,
                 )
                 self.assertEqual(outcome, {"ok": True, "result": recorder.result})
@@ -829,7 +889,9 @@ class ToolDispatcherTests(unittest.IsolatedAsyncioTestCase):
         for case, arguments, bindings, expected in cases:
             with self.subTest(binding=case):
                 outcome = await dispatch_tool_result(
-                    "create_task", arguments, handlers=cast(Mapping[str, ToolHandler], bindings),
+                    "create_task",
+                    arguments,
+                    handlers=cast(Mapping[str, ToolHandler], bindings),
                     granted_permissions=CREATE_GRANTS,
                 )
                 self.assert_failure_result(outcome, expected)
@@ -855,8 +917,10 @@ class ToolDispatcherTests(unittest.IsolatedAsyncioTestCase):
                     raise failure
 
                 outcome = await dispatch_tool_result(
-                    "create_task", VALID_PAYLOAD.copy(),
-                    handlers={"create_task": failing_handler}, granted_permissions=CREATE_GRANTS,
+                    "create_task",
+                    VALID_PAYLOAD.copy(),
+                    handlers={"create_task": failing_handler},
+                    granted_permissions=CREATE_GRANTS,
                 )
                 self.assert_failure_result(outcome, FAILED_RESULT)
                 self.assertEqual(len(recorder.calls), 1)
@@ -874,7 +938,8 @@ class ToolDispatcherTests(unittest.IsolatedAsyncioTestCase):
                     return handler_result
 
                 outcome = await dispatch_tool_result(
-                    "create_task", VALID_PAYLOAD.copy(),
+                    "create_task",
+                    VALID_PAYLOAD.copy(),
                     handlers={"create_task": invalid_output_handler},
                     granted_permissions=CREATE_GRANTS,
                 )
@@ -898,23 +963,34 @@ class ToolDispatcherTests(unittest.IsolatedAsyncioTestCase):
         cases = (
             ("unknown", unknown_name, VALID_PAYLOAD.copy(), CREATE_GRANTS, UNAVAILABLE_RESULT),
             (
-                "denied", "create_task", VALID_PAYLOAD.copy(),
-                frozenset({unrelated_grant}), UNAVAILABLE_RESULT,
+                "denied",
+                "create_task",
+                VALID_PAYLOAD.copy(),
+                frozenset({unrelated_grant}),
+                UNAVAILABLE_RESULT,
             ),
             (
-                "bad field", "create_task", dict(VALID_PAYLOAD, priority=invalid_value),
-                CREATE_GRANTS, INVALID_ARGUMENTS_RESULT,
+                "bad field",
+                "create_task",
+                dict(VALID_PAYLOAD, priority=invalid_value),
+                CREATE_GRANTS,
+                INVALID_ARGUMENTS_RESULT,
             ),
             (
-                "extra field", "create_task", {**VALID_PAYLOAD, extra_key: True},
-                CREATE_GRANTS, INVALID_ARGUMENTS_RESULT,
+                "extra field",
+                "create_task",
+                {**VALID_PAYLOAD, extra_key: True},
+                CREATE_GRANTS,
+                INVALID_ARGUMENTS_RESULT,
             ),
         )
         for case, name, arguments, grants, expected in cases:
             with self.subTest(rejection=case):
                 recorder = RecordingHandler({})
                 outcome = await dispatch_tool_result(
-                    name, arguments, handlers={"create_task": recorder, name: recorder},
+                    name,
+                    arguments,
+                    handlers={"create_task": recorder, name: recorder},
                     granted_permissions=grants,
                 )
                 self.assert_failure_result(outcome, expected)
@@ -932,8 +1008,10 @@ class ToolDispatcherTests(unittest.IsolatedAsyncioTestCase):
                     raise failure
 
                 outcome = await dispatch_tool_result(
-                    "create_task", VALID_PAYLOAD.copy(),
-                    handlers={"create_task": failing_handler}, granted_permissions=CREATE_GRANTS,
+                    "create_task",
+                    VALID_PAYLOAD.copy(),
+                    handlers={"create_task": failing_handler},
+                    granted_permissions=CREATE_GRANTS,
                 )
                 self.assert_failure_result(outcome, FAILED_RESULT)
                 self.assertEqual(len(recorder.calls), 1)
@@ -974,8 +1052,10 @@ class ToolDispatcherTests(unittest.IsolatedAsyncioTestCase):
 
         task = asyncio.create_task(
             dispatch_tool_result(
-                "create_task", VALID_PAYLOAD.copy(),
-                handlers={"create_task": waiting_handler}, granted_permissions=CREATE_GRANTS,
+                "create_task",
+                VALID_PAYLOAD.copy(),
+                handlers={"create_task": waiting_handler},
+                granted_permissions=CREATE_GRANTS,
             )
         )
         try:
@@ -1013,8 +1093,10 @@ class ToolDispatcherTests(unittest.IsolatedAsyncioTestCase):
 
         allowed_task = asyncio.create_task(
             dispatch_tool_result(
-                "create_task", VALID_PAYLOAD.copy(),
-                handlers={"create_task": waiting_handler}, granted_permissions=CREATE_GRANTS,
+                "create_task",
+                VALID_PAYLOAD.copy(),
+                handlers={"create_task": waiting_handler},
+                granted_permissions=CREATE_GRANTS,
             )
         )
         try:
@@ -1022,12 +1104,16 @@ class ToolDispatcherTests(unittest.IsolatedAsyncioTestCase):
             denied_result, failed_result = await asyncio.wait_for(
                 asyncio.gather(
                     dispatch_tool_result(
-                        "create_task", VALID_PAYLOAD.copy(),
-                        handlers={"create_task": denied}, granted_permissions=frozenset(),
+                        "create_task",
+                        VALID_PAYLOAD.copy(),
+                        handlers={"create_task": denied},
+                        granted_permissions=frozenset(),
                     ),
                     dispatch_tool_result(
-                        "create_task", VALID_PAYLOAD.copy(),
-                        handlers={"create_task": failing_handler}, granted_permissions=CREATE_GRANTS,
+                        "create_task",
+                        VALID_PAYLOAD.copy(),
+                        handlers={"create_task": failing_handler},
+                        granted_permissions=CREATE_GRANTS,
                     ),
                 ),
                 timeout=WAIT_TIMEOUT,
@@ -1149,7 +1235,11 @@ class ToolDispatcherTests(unittest.IsolatedAsyncioTestCase):
         unformattable = UnformattableValue()
         binary_data = b"private bytes"
         nonfinite = float("nan")
-        payload: dict[int | str, object] = {1: binary_data, "nan": nonfinite, "opaque": unformattable}
+        payload: dict[int | str, object] = {
+            1: binary_data,
+            "nan": nonfinite,
+            "opaque": unformattable,
+        }
         payload["cycle"] = payload
         outcome: ToolSuccess = {"ok": True, "result": cast(dict[str, object], payload)}
 
@@ -1267,7 +1357,8 @@ class ToolDispatcherTests(unittest.IsolatedAsyncioTestCase):
         self.assertIs(payload["large"], large_text)
         self.assertIs(payload["nested"], nested)
         self.assertEqual(
-            outcome, {"ok": True, "result": {"large": large_text, "nested": [["first"], ["second"]]}}
+            outcome,
+            {"ok": True, "result": {"large": large_text, "nested": [["first"], ["second"]]}},
         )
         self.assertIs(failure, original_failure)
         self.assertIs(failure["error"], error)
@@ -1277,8 +1368,10 @@ class ToolDispatcherTests(unittest.IsolatedAsyncioTestCase):
         private_payload = {"reference": "sentinel-reference", "note": "sentinel-note"}
         recorder = RecordingHandler(private_payload)
         outcome = await dispatch_tool_result(
-            "create_task", VALID_PAYLOAD.copy(),
-            handlers={"create_task": recorder}, granted_permissions=CREATE_GRANTS,
+            "create_task",
+            VALID_PAYLOAD.copy(),
+            handlers={"create_task": recorder},
+            granted_permissions=CREATE_GRANTS,
         )
         self.assertEqual(len(recorder.calls), 1)
         self.assertIs(type(recorder.calls[0]), CreateTaskArgs)
@@ -1293,16 +1386,28 @@ class ToolDispatcherTests(unittest.IsolatedAsyncioTestCase):
     async def test_j11_serializes_real_dispatch_rejections(self) -> None:
         cases = (
             (
-                "unknown", "unknown", VALID_PAYLOAD.copy(), CREATE_GRANTS,
-                UNAVAILABLE_JSON, UNAVAILABLE_RESULT,
+                "unknown",
+                "unknown",
+                VALID_PAYLOAD.copy(),
+                CREATE_GRANTS,
+                UNAVAILABLE_JSON,
+                UNAVAILABLE_RESULT,
             ),
             (
-                "denied", "create_task", VALID_PAYLOAD.copy(), frozenset(),
-                UNAVAILABLE_JSON, UNAVAILABLE_RESULT,
+                "denied",
+                "create_task",
+                VALID_PAYLOAD.copy(),
+                frozenset(),
+                UNAVAILABLE_JSON,
+                UNAVAILABLE_RESULT,
             ),
             (
-                "invalid", "create_task", dict(VALID_PAYLOAD, priority="urgent"), CREATE_GRANTS,
-                INVALID_ARGUMENTS_JSON, INVALID_ARGUMENTS_RESULT,
+                "invalid",
+                "create_task",
+                dict(VALID_PAYLOAD, priority="urgent"),
+                CREATE_GRANTS,
+                INVALID_ARGUMENTS_JSON,
+                INVALID_ARGUMENTS_RESULT,
             ),
         )
         for case, name, payload, grants, expected_text, expected_data in cases:
@@ -1323,8 +1428,10 @@ class ToolDispatcherTests(unittest.IsolatedAsyncioTestCase):
             raise PermissionError(private_marker)
 
         outcome = await dispatch_tool_result(
-            "create_task", VALID_PAYLOAD.copy(),
-            handlers={"create_task": failing_handler}, granted_permissions=CREATE_GRANTS,
+            "create_task",
+            VALID_PAYLOAD.copy(),
+            handlers={"create_task": failing_handler},
+            granted_permissions=CREATE_GRANTS,
         )
         self.assertEqual(len(recorder.calls), 1)
         first = self.assert_serialized_outcome(outcome, FAILED_JSON, FAILED_RESULT)

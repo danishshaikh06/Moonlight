@@ -73,6 +73,7 @@ def _require_callable(value: object, error: str) -> None:
     if not callable(value):
         raise TypeError(error)
 
+
 def build_model_request(
     context: AgentContext,
     *,

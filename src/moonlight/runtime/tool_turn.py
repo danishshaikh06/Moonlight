@@ -29,6 +29,7 @@ def _require_callable(value: object, error: str) -> None:
     if not callable(value):
         raise TypeError(error)
 
+
 async def run_tool_turn(
     context: AgentContext,
     *,
@@ -48,7 +49,7 @@ async def run_tool_turn(
 
     Decode failures become fixed argument errors. Callback and serializer
     errors and cancellation propagate. The turn never retries a call.
-    """    
+    """
     _require_callable(get_grants, "Invalid grant reader")
     _require_callable(respond, "Invalid responder")
 

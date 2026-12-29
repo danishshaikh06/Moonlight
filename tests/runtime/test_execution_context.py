@@ -588,7 +588,9 @@ class ExecutionContextTests(unittest.IsolatedAsyncioTestCase):
             release.set()
             if not pending.done():
                 pending.cancel()
-            await asyncio.wait_for(asyncio.gather(pending, return_exceptions=True), timeout=_TIMEOUT)
+            await asyncio.wait_for(
+                asyncio.gather(pending, return_exceptions=True), timeout=_TIMEOUT
+            )
 
         self.assertEqual(reader.reads, [_DEFAULT_SCOPE, second_scope, second_scope, _DEFAULT_SCOPE])
         self.assertEqual(

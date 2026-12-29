@@ -225,7 +225,14 @@ class AgentDecisionTests(unittest.IsolatedAsyncioTestCase):
 
     def test_v09_requires_an_object_for_arguments(self) -> None:
         document = json.loads(_TOOL_REPLY)
-        for value in (None, True, 12, [["title", "Review change"]], "", '{"title":"Review change"}'):
+        for value in (
+            None,
+            True,
+            12,
+            [["title", "Review change"]],
+            "",
+            '{"title":"Review change"}',
+        ):
             with self.subTest(arguments=value):
                 self._assert_invalid(json.dumps(document | {"arguments": value}))
 
@@ -285,9 +292,7 @@ class AgentDecisionTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(LEGACY_MAX_DECISION_CHARS, 65_536)
         response = ' \t{"kind":"final","answer":"Revisión 完了"}\n'
         at_limit = response.ljust(65_536)
-        self._assert_decision(
-            at_limit, FinalDecision, {"kind": "final", "answer": "Revisión 完了"}
-        )
+        self._assert_decision(at_limit, FinalDecision, {"kind": "final", "answer": "Revisión 完了"})
         self._assert_invalid(at_limit + " ")
 
     def test_v14_suppresses_private_diagnostics_and_recovers_on_the_next_call(self) -> None:
@@ -346,7 +351,9 @@ class AgentDecisionTests(unittest.IsolatedAsyncioTestCase):
                     if name in {"name", "answer", "reason"}:
                         self.assertEqual(properties[name]["minLength"], 1)
                 if tag == "tool":
-                    self.assertIn(properties["arguments"].get("additionalProperties", True), (True, {}))
+                    self.assertIn(
+                        properties["arguments"].get("additionalProperties", True), (True, {})
+                    )
 
     def test_v16_schema_and_parsed_results_do_not_share_mutable_values(self) -> None:
         first_schema = agent_decision_json_schema()

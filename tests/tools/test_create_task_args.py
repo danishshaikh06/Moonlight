@@ -121,7 +121,9 @@ class CreateTaskArgsTests(unittest.TestCase):
     def test_t08_rejects_forged_fields_and_other_extras(self) -> None:
         for field in ("actor_id", "permissions", "project_id", "task_id", "unexpected"):
             with self.subTest(extra=field):
-                self.assert_field_error({**VALID_PAYLOAD, field: "forged"}, field, "extra_forbidden")
+                self.assert_field_error(
+                    {**VALID_PAYLOAD, field: "forged"}, field, "extra_forbidden"
+                )
 
     def test_t09_rejects_invalid_top_level_inputs(self) -> None:
         for value in (None, [], json.dumps(VALID_PAYLOAD)):

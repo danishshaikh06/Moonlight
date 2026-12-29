@@ -1,8 +1,11 @@
-from typing import Annotated, Any, Literal
+from typing import TYPE_CHECKING, Annotated, Any, Literal, cast
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, TypeAdapter
 
 from moonlight.protocol.decision_json import decode_decision_object
+
+if TYPE_CHECKING:
+    from typing_extensions import TypeForm
 
 
 def _reject_blank(value: str) -> str:
@@ -42,8 +45,13 @@ class BlockedDecision(BaseModel):
     reason: _NonblankText
 
 
-AgentDecision = Annotated[ToolDecision | FinalDecision | BlockedDecision, Field(discriminator="kind")]
-_DECISION_ADAPTER: TypeAdapter[AgentDecision] = TypeAdapter(AgentDecision)
+AgentDecision = Annotated[
+    ToolDecision | FinalDecision | BlockedDecision, Field(discriminator="kind")
+]
+# The alias is a valid type form even when the editor treats it as an Annotated object.
+_DECISION_ADAPTER: TypeAdapter[AgentDecision] = TypeAdapter(
+    cast("TypeForm[AgentDecision]", AgentDecision)
+)
 
 
 def parse_agent_decision(response: str) -> AgentDecision:
