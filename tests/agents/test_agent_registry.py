@@ -1,8 +1,8 @@
 import traceback
 import unittest
-from collections.abc import Callable
+from collections.abc import Callable, MutableMapping
 from dataclasses import FrozenInstanceError, fields, replace
-from typing import Any
+from typing import Any, cast
 
 from moonlight.agents.agent_registry import (
     AGENT_REGISTRY,
@@ -11,7 +11,6 @@ from moonlight.agents.agent_registry import (
     resolve_agent,
 )
 from moonlight.protocol.model_request import AgentContext, ModelRequest, build_model_request
-
 
 _PLANNER_ID = "planning.planner"
 _REVIEWER_ID = "quality.reviewer"
@@ -131,6 +130,7 @@ class AgentRegistryTests(unittest.TestCase):
                 self._assert_fixed_error(ValueError, "Invalid agent ID", resolve_agent, agent_id)
 
     def test_a06_requires_exact_keyword_only_fields(self) -> None:
+        construct_with_invalid_binding = cast(Callable[..., AgentDefinition], AgentDefinition)
         self.assertEqual(
             [(field.name, field.type, field.kw_only) for field in fields(AgentDefinition)],
             [
@@ -141,7 +141,7 @@ class AgentRegistryTests(unittest.TestCase):
             ],
         )
         with self.assertRaises(TypeError) as caught:
-            AgentDefinition(*_VALID_FIELDS.values())
+            construct_with_invalid_binding(*_VALID_FIELDS.values())
         self.assertIs(type(caught.exception), TypeError)
         self._assert_registry_unchanged()
 
@@ -150,14 +150,14 @@ class AgentRegistryTests(unittest.TestCase):
                 incomplete = _VALID_FIELDS.copy()
                 del incomplete[name]
                 with self.assertRaises(TypeError) as caught:
-                    AgentDefinition(**incomplete)
+                    construct_with_invalid_binding(**incomplete)
                 self.assertIs(type(caught.exception), TypeError)
                 self._assert_registry_unchanged()
 
         for extra, value in (("grants", frozenset()), ("run_id", "fixture-run")):
             with self.subTest(extra=extra):
                 with self.assertRaises(TypeError) as caught:
-                    AgentDefinition(**(_VALID_FIELDS | {extra: value}))
+                    construct_with_invalid_binding(**(_VALID_FIELDS | {extra: value}))
                 self.assertIs(type(caught.exception), TypeError)
                 self._assert_registry_unchanged()
 
@@ -205,13 +205,13 @@ class AgentRegistryTests(unittest.TestCase):
         prompt = "private-prompt-sentinel"
         definition = AgentDefinition(**(_VALID_FIELDS | {"system_prompt": prompt}))
         with self.assertRaises(FrozenInstanceError) as caught:
-            definition.system_prompt = "Changed"
+            setattr(definition, "system_prompt", "Changed")
         self.assertIs(type(caught.exception), FrozenInstanceError)
         self.assertEqual(definition.system_prompt, prompt)
         self._assert_registry_unchanged()
 
         with self.assertRaises(FrozenInstanceError) as caught:
-            del definition.system_prompt
+            delattr(definition, "system_prompt")
         self.assertIs(type(caught.exception), FrozenInstanceError)
         self.assertEqual(definition.system_prompt, prompt)
         self.assertNotIn(prompt, repr(definition))
@@ -219,18 +219,19 @@ class AgentRegistryTests(unittest.TestCase):
 
     def test_a10_exposes_a_read_only_registry(self) -> None:
         other = AgentDefinition(**_VALID_FIELDS)
+        registry = cast(MutableMapping[str, AgentDefinition], AGENT_REGISTRY)
         with self.assertRaises(TypeError) as caught:
-            AGENT_REGISTRY[other.agent_id] = other
+            registry[other.agent_id] = other
         self.assertIs(type(caught.exception), TypeError)
         self._assert_registry_unchanged()
 
         with self.assertRaises(TypeError) as caught:
-            AGENT_REGISTRY[_PLANNER_ID] = other
+            registry[_PLANNER_ID] = other
         self.assertIs(type(caught.exception), TypeError)
         self._assert_registry_unchanged()
 
         with self.assertRaises(TypeError) as caught:
-            del AGENT_REGISTRY[_REVIEWER_ID]
+            del registry[_REVIEWER_ID]
         self.assertIs(type(caught.exception), TypeError)
         self._assert_registry_unchanged()
 

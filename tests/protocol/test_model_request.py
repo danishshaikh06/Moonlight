@@ -1,13 +1,13 @@
 import unittest
+from collections.abc import Callable
 from dataclasses import FrozenInstanceError, replace
-from typing import Any
+from typing import Any, cast
 
 from pydantic import BaseModel
 
 from moonlight.protocol.model_request import AgentContext, ModelRequest, build_model_request
 from moonlight.tools.tool_dispatcher import dispatch_tool_result
 from moonlight.tools.tool_registry import TOOL_REGISTRY
-
 
 _CREATE_GRANTS = frozenset({"tasks:create"})
 
@@ -159,12 +159,13 @@ class ModelRequestTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(request["tools"], [])
 
     def test_m07_requires_exact_context_fields_and_types(self) -> None:
+        construct_with_invalid_binding = cast(Callable[..., AgentContext], AgentContext)
         fields = vars(self.context).copy()
         fields.pop("objective")
         with self.assertRaises(TypeError):
-            AgentContext(**fields)
+            construct_with_invalid_binding(**fields)
         with self.assertRaises(TypeError):
-            AgentContext(**vars(self.context), grants=_CREATE_GRANTS)
+            construct_with_invalid_binding(**vars(self.context), grants=_CREATE_GRANTS)
         with self.assertRaisesRegex(TypeError, "^Invalid agent context$"):
             self._build(context=vars(self.context))
 
@@ -190,7 +191,7 @@ class ModelRequestTests(unittest.IsolatedAsyncioTestCase):
         original_min_length = original_schema["properties"]["title"]["minLength"]
 
         with self.assertRaises(FrozenInstanceError):
-            context.role = "other role"
+            setattr(context, "role", "other role")
 
         first = self._build(context=context, granted_permissions=_CREATE_GRANTS)
         first["task"]["facts"].append("Added fact.")
@@ -323,7 +324,7 @@ class ModelRequestTests(unittest.IsolatedAsyncioTestCase):
             (-1, ValueError),
         ):
             with self.subTest(tokens=tokens):
-                counter = _RecordingCounter(tokens)
+                counter = _RecordingCounter(cast(int, tokens))
                 with self.assertRaisesRegex(error, "^Invalid token count$"):
                     self._build(count_tokens=counter)
                 self.assertEqual(len(counter.requests), 1)

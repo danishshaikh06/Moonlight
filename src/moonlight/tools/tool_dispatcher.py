@@ -11,7 +11,6 @@ from moonlight.tools.tool_registry import (
     validate_granted_permissions,
 )
 
-
 ToolHandler = Callable[[BaseModel], Awaitable[dict[str, Any]]]
 ToolErrorCode = Literal["TOOL_UNAVAILABLE", "INVALID_ARGUMENTS", "TOOL_FAILED"]
 

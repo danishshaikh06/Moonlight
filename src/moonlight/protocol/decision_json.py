@@ -2,7 +2,6 @@ import json
 from math import isfinite
 from typing import Any, NoReturn
 
-
 MAX_DECISION_CHARS = 65_536
 
 

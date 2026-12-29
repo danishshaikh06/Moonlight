@@ -1,6 +1,8 @@
 import json
 import unittest
+from collections.abc import Callable
 from copy import deepcopy
+from typing import cast
 from unittest.mock import patch
 
 from pydantic import ValidationError
@@ -11,12 +13,13 @@ from moonlight.tools.schemas import CreateTaskArgs, create_task_args_json_schema
 class CreateTaskArgsJsonSchemaTests(unittest.TestCase):
     def test_s01_public_interface_takes_no_arguments(self) -> None:
         self.assertIs(type(create_task_args_json_schema()), dict)
+        call_with_invalid_binding = cast(Callable[..., object], create_task_args_json_schema)
         with self.subTest(argument="positional"):
             with self.assertRaises(TypeError):
-                create_task_args_json_schema({"title": "Draft scope"})
+                call_with_invalid_binding({"title": "Draft scope"})
         with self.subTest(argument="keyword"):
             with self.assertRaises(TypeError):
-                create_task_args_json_schema(payload={"title": "Draft scope"})
+                call_with_invalid_binding(payload={"title": "Draft scope"})
 
     def test_s02_matches_model_validation_schema(self) -> None:
         schema = create_task_args_json_schema()

@@ -1,14 +1,15 @@
 import subprocess
 import sys
 import unittest
+from collections.abc import MutableMapping
 from copy import deepcopy
 from dataclasses import FrozenInstanceError, replace
+from typing import cast
 
 from pydantic import ValidationError
 
 from moonlight.tools.schemas import CreateTaskArgs, create_task_args_json_schema
 from moonlight.tools.tool_registry import TOOL_REGISTRY, ToolSpec
-
 
 VALID_PAYLOAD = {
     "title": "Implement JWT",
@@ -89,15 +90,16 @@ class ToolRegistryTests(unittest.TestCase):
     def test_r09_registry_rejects_mutation(self) -> None:
         original = TOOL_REGISTRY["create_task"]
         replacement = replace(original, description="Replace the existing definition.")
+        registry = cast(MutableMapping[str, ToolSpec], TOOL_REGISTRY)
         with self.subTest(operation="replace"):
             with self.assertRaises(TypeError):
-                TOOL_REGISTRY["create_task"] = replacement
+                registry["create_task"] = replacement
         with self.subTest(operation="insert"):
             with self.assertRaises(TypeError):
-                TOOL_REGISTRY["another_tool"] = replacement
+                registry["another_tool"] = replacement
         with self.subTest(operation="delete"):
             with self.assertRaises(TypeError):
-                del TOOL_REGISTRY["create_task"]
+                del registry["create_task"]
 
         self.assertEqual(set(TOOL_REGISTRY), {"create_task"})
         self.assertIs(TOOL_REGISTRY["create_task"], original)

@@ -1,17 +1,17 @@
 import asyncio
 import json
 import unittest
+from collections.abc import Callable
 from dataclasses import FrozenInstanceError
 from typing import Any, cast
 
 from pydantic import BaseModel
 
 from moonlight.agents.agent_registry import resolve_agent
-from moonlight.runtime.execution_context import AgentExecutionContext
 from moonlight.protocol.model_request import AgentContext, ModelRequest, validate_token_budget
+from moonlight.runtime.execution_context import AgentExecutionContext
 from moonlight.tools.schemas import CreateTaskArgs
 from moonlight.tools.tool_registry import TOOL_REGISTRY
-
 
 _Scope = tuple[str, str, str, str]
 _Snapshot = frozenset[str] | set[str] | Exception
@@ -197,11 +197,11 @@ class ExecutionContextTests(unittest.IsolatedAsyncioTestCase):
                 self.assertIs(execution.context, context)
 
         with self.assertRaises(FrozenInstanceError) as caught:
-            context.role = "different role"
+            setattr(context, "role", "different role")
         self.assertIs(type(caught.exception), FrozenInstanceError)
         self.assertEqual(context.role, "planner")
         with self.assertRaises(FrozenInstanceError) as caught:
-            del execution.run_id
+            delattr(execution, "run_id")
         self.assertIs(type(caught.exception), FrozenInstanceError)
         self.assertEqual(execution.run_id, private_run)
         self.assertNotIn(private_run, repr(execution))
@@ -210,6 +210,9 @@ class ExecutionContextTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(reader.events, [])
 
     async def test_x03_rejects_missing_inputs_and_binding_overrides(self) -> None:
+        construct_with_invalid_binding = cast(
+            Callable[..., AgentExecutionContext], AgentExecutionContext
+        )
         reader = _Reader()
         parameters = _parameters(reader)
         for field_name in parameters:
@@ -217,14 +220,14 @@ class ExecutionContextTests(unittest.IsolatedAsyncioTestCase):
                 incomplete = parameters.copy()
                 del incomplete[field_name]
                 with self.assertRaises(TypeError) as caught:
-                    AgentExecutionContext(**incomplete)
+                    construct_with_invalid_binding(**incomplete)
                 self.assertIs(type(caught.exception), TypeError)
                 self.assertEqual(reader.events, [])
 
         positional = parameters.copy()
         run_id = positional.pop("run_id")
         with self.assertRaises(TypeError) as caught:
-            AgentExecutionContext(run_id, **positional)
+            construct_with_invalid_binding(run_id, **positional)
         self.assertIs(type(caught.exception), TypeError)
         self.assertEqual(reader.events, [])
 
@@ -237,7 +240,7 @@ class ExecutionContextTests(unittest.IsolatedAsyncioTestCase):
         ):
             with self.subTest(extra=field_name):
                 with self.assertRaises(TypeError) as caught:
-                    AgentExecutionContext(**(parameters | {field_name: value}))
+                    construct_with_invalid_binding(**(parameters | {field_name: value}))
                 self.assertIs(type(caught.exception), TypeError)
                 self.assertEqual(reader.events, [])
 
@@ -293,10 +296,8 @@ class ExecutionContextTests(unittest.IsolatedAsyncioTestCase):
             with self.subTest(window=window, reserve=reserve):
                 reader = _Reader()
                 self.assertIsNone(validate_token_budget(window, reserve))
-                parameters = _parameters(reader) | {
-                    "context_window_tokens": window,
-                    "reserved_output_tokens": reserve,
-                }
+                parameters = _parameters(reader)
+                parameters.update(context_window_tokens=window, reserved_output_tokens=reserve)
                 execution = AgentExecutionContext(**parameters)
                 self.assertEqual(execution.context_window_tokens, window)
                 self.assertEqual(execution.reserved_output_tokens, reserve)
@@ -345,7 +346,9 @@ class ExecutionContextTests(unittest.IsolatedAsyncioTestCase):
         reviewer_scope = ("r1", "p1", "t1", _REVIEWER)
         reader.snapshots = {_DEFAULT_SCOPE: _BROAD, reviewer_scope: _BROAD}
         planner = AgentExecutionContext(**_parameters(reader))
-        reviewer = AgentExecutionContext(**(_parameters(reader) | {"agent_id": _REVIEWER}))
+        reviewer_parameters = _parameters(reader)
+        reviewer_parameters["agent_id"] = _REVIEWER
+        reviewer = AgentExecutionContext(**reviewer_parameters)
         self.assertEqual(reader.reads, [])
         first = planner.get_grants()
         self.assertIs(type(first), frozenset)
@@ -529,7 +532,9 @@ class ExecutionContextTests(unittest.IsolatedAsyncioTestCase):
             ("agent_id", _REVIEWER),
         ):
             with self.subTest(varied=name):
-                other = AgentExecutionContext(**(parameters | {name: value}))
+                other_parameters = parameters.copy()
+                other_parameters[name] = value
+                other = AgentExecutionContext(**other_parameters)
                 self.assertEqual(other.get_grants(), _EMPTY)
         self.assertEqual(original.get_grants(), _CREATE)
         self.assertEqual(

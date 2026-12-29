@@ -4,7 +4,6 @@ from types import MappingProxyType
 from moonlight.agents.agent_registry import resolve_agent
 from moonlight.tools.tool_registry import validate_granted_permissions
 
-
 AGENT_PERMISSIONS: Mapping[str, frozenset[str]] = MappingProxyType(
     {
         "planning.planner": frozenset({"tasks:create"}),

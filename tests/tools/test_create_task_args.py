@@ -12,7 +12,6 @@ from pydantic import ValidationError
 import moonlight
 from moonlight.tools.schemas import CreateTaskArgs
 
-
 VALID_PAYLOAD = {
     "title": "Implement JWT",
     "description": "Reject expired tokens on protected routes.",

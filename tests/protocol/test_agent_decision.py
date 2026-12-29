@@ -1,7 +1,8 @@
 import json
 import traceback
 import unittest
-from typing import Any
+from collections.abc import Callable
+from typing import Any, cast
 
 from pydantic import BaseModel
 
@@ -13,11 +14,10 @@ from moonlight.protocol.agent_decision import (
     parse_agent_decision,
 )
 from moonlight.protocol.decision_json import MAX_DECISION_CHARS
-from moonlight.runtime.execution_context import AgentExecutionContext
 from moonlight.protocol.model_request import ModelRequest
-from moonlight.tools.schemas import CreateTaskArgs
+from moonlight.runtime.execution_context import AgentExecutionContext
 from moonlight.runtime.tool_turn import MAX_DECISION_CHARS as LEGACY_MAX_DECISION_CHARS
-
+from moonlight.tools.schemas import CreateTaskArgs
 
 _TOOL_REPLY = (
     '{"kind":"tool","name":"create_task","arguments":{"title":"Review change",'
@@ -249,11 +249,12 @@ class AgentDecisionTests(unittest.IsolatedAsyncioTestCase):
         ):
             with self.subTest(document=label):
                 self._assert_invalid(response)
+        parse_with_invalid_binding = cast(Callable[..., object], parse_agent_decision)
         with self.assertRaises(TypeError) as caught:
-            parse_agent_decision()
+            parse_with_invalid_binding()
         self.assertIs(type(caught.exception), TypeError)
         with self.assertRaises(TypeError) as caught:
-            parse_agent_decision(_TOOL_REPLY, _FINAL_REPLY)
+            parse_with_invalid_binding(_TOOL_REPLY, _FINAL_REPLY)
         self.assertIs(type(caught.exception), TypeError)
 
     def test_v11_rejects_duplicate_decoded_keys_at_every_depth(self) -> None:
@@ -365,7 +366,7 @@ class AgentDecisionTests(unittest.IsolatedAsyncioTestCase):
         response = '{"kind":"tool","name":"t","arguments":{"nested":{"items":[1]}}}'
         first = parse_agent_decision(response)
         self.assertIs(type(first), ToolDecision)
-        first.arguments["nested"]["items"].append(2)
+        cast(ToolDecision, first).arguments["nested"]["items"].append(2)
         later = parse_agent_decision(response)
         self.assertIs(type(later), ToolDecision)
         self.assertIsNot(later, first)

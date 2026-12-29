@@ -1,16 +1,16 @@
 import asyncio
 import json
 import unittest
+from collections.abc import Awaitable, Callable
 from dataclasses import replace
-from typing import Any
+from typing import Any, cast
 
 from pydantic import BaseModel
 
 from moonlight.protocol.model_request import AgentContext, ModelRequest
+from moonlight.runtime.tool_turn import run_tool_turn
 from moonlight.tools.schemas import CreateTaskArgs
 from moonlight.tools.tool_registry import TOOL_REGISTRY
-from moonlight.runtime.tool_turn import run_tool_turn
-
 
 _SUCCESS = '{"ok":true}'
 _UNAVAILABLE = '{"ok":false,"error":{"code":"TOOL_UNAVAILABLE","message":"Tool unavailable."}}'
@@ -433,8 +433,9 @@ class ToolTurnTests(unittest.IsolatedAsyncioTestCase):
 
         parameters = turn.keywords()
         reader = parameters.pop("get_grants")
+        call_with_invalid_binding = cast(Callable[..., Awaitable[str]], run_tool_turn)
         with self.assertRaises(TypeError):
-            await run_tool_turn(_CONTEXT, reader, **parameters)
+            await call_with_invalid_binding(_CONTEXT, reader, **parameters)
         with self.assertRaisesRegex(TypeError, "^Invalid grant reader$"):
             await turn.run(get_grants=None, respond=None)
         with self.assertRaisesRegex(TypeError, "^Invalid responder$"):

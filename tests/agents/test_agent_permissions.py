@@ -1,18 +1,23 @@
 import json
 import traceback
 import unittest
+from collections.abc import Callable, MutableMapping
 from copy import copy
-from typing import Any
+from typing import Any, cast
 
 from pydantic import BaseModel
 
 from moonlight.agents.agent_permissions import AGENT_PERMISSIONS, get_effective_permissions
 from moonlight.agents.agent_registry import AGENT_REGISTRY, resolve_agent
-from moonlight.protocol.model_request import AgentContext, ModelRequest, ToolDefinition, build_model_request
+from moonlight.protocol.model_request import (
+    AgentContext,
+    ModelRequest,
+    ToolDefinition,
+    build_model_request,
+)
+from moonlight.runtime.tool_turn import run_tool_turn
 from moonlight.tools.schemas import CreateTaskArgs
 from moonlight.tools.tool_registry import TOOL_REGISTRY
-from moonlight.runtime.tool_turn import run_tool_turn
-
 
 _PLANNER = "planning.planner"
 _REVIEWER = "quality.reviewer"
@@ -133,17 +138,18 @@ class AgentPermissionTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(ceiling, expected)
 
     def test_g02_policy_map_and_values_are_read_only(self) -> None:
+        policy = cast(MutableMapping[str, frozenset[str]], AGENT_PERMISSIONS)
         with self.assertRaises(TypeError) as caught:
-            AGENT_PERMISSIONS["fixture.agent"] = _CREATE
+            policy["fixture.agent"] = _CREATE
         self.assertIs(type(caught.exception), TypeError)
         with self.assertRaises(TypeError) as caught:
-            AGENT_PERMISSIONS[_REVIEWER] = _CREATE
+            policy[_REVIEWER] = _CREATE
         self.assertIs(type(caught.exception), TypeError)
         with self.assertRaises(TypeError) as caught:
-            del AGENT_PERMISSIONS[_PLANNER]
+            del policy[_PLANNER]
         self.assertIs(type(caught.exception), TypeError)
         with self.assertRaises(AttributeError) as missing:
-            AGENT_PERMISSIONS[_REVIEWER].add("tasks:create")
+            cast(set[str], policy[_REVIEWER]).add("tasks:create")
         self.assertIs(type(missing.exception), AttributeError)
 
     def test_g03_intersects_exact_and_extra_assignment_permissions(self) -> None:
@@ -185,12 +191,15 @@ class AgentPermissionTests(unittest.IsolatedAsyncioTestCase):
         ):
             with self.subTest(agent_id=agent_id, allowed=allowed):
                 with self.assertRaises(error) as caught:
-                    get_effective_permissions(agent_id, allowed_permissions=allowed)
+                    get_effective_permissions(
+                        cast(str, agent_id), allowed_permissions=cast(frozenset[str], allowed)
+                    )
                 self.assertIs(type(caught.exception), error)
                 self.assertEqual(caught.exception.args, (message,))
                 self.assertNotIn(private_id, "".join(traceback.format_exception(caught.exception)))
 
     def test_g07_requires_keyword_snapshot_and_plain_frozenset(self) -> None:
+        call_with_invalid_binding = cast(Callable[..., frozenset[str]], get_effective_permissions)
         for args, kwargs in (
             ((_PLANNER,), {}),
             ((_PLANNER, _CREATE), {}),
@@ -199,7 +208,7 @@ class AgentPermissionTests(unittest.IsolatedAsyncioTestCase):
         ):
             with self.subTest(args=args, kwargs=kwargs):
                 with self.assertRaises(TypeError) as caught:
-                    get_effective_permissions(*args, **kwargs)
+                    call_with_invalid_binding(*args, **kwargs)
                 self.assertIs(type(caught.exception), TypeError)
 
         for allowed in (
@@ -213,7 +222,9 @@ class AgentPermissionTests(unittest.IsolatedAsyncioTestCase):
             with self.subTest(allowed=allowed):
                 original = copy(allowed)
                 with self.assertRaises(TypeError) as caught:
-                    get_effective_permissions(_PLANNER, allowed_permissions=allowed)
+                    get_effective_permissions(
+                        _PLANNER, allowed_permissions=cast(frozenset[str], allowed)
+                    )
                 self.assertIs(type(caught.exception), TypeError)
                 self.assertEqual(caught.exception.args, ("Invalid granted permissions",))
                 self.assertEqual(allowed, original)
@@ -225,7 +236,9 @@ class AgentPermissionTests(unittest.IsolatedAsyncioTestCase):
                     allowed = frozenset({"tasks:create", invalid})
                     original = set(allowed)
                     with self.assertRaises(TypeError) as caught:
-                        get_effective_permissions(agent_id, allowed_permissions=allowed)
+                        get_effective_permissions(
+                            agent_id, allowed_permissions=cast(frozenset[str], allowed)
+                        )
                     self.assertIs(type(caught.exception), TypeError)
                     self.assertEqual(caught.exception.args, ("Invalid granted permissions",))
                     self.assertEqual(allowed, original)
