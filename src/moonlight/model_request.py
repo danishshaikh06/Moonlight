@@ -59,6 +59,10 @@ class ModelRequest(TypedDict):
     task: TaskData
     tools: list[ToolDefinition]
 
+def _require_callable(value: object, error: str) -> None:
+    """Raise TypeError with a fixed message if value is not callable."""
+    if not callable(value):
+        raise TypeError(error)
 
 def build_model_request(
     context: AgentContext,
@@ -84,8 +88,7 @@ def build_model_request(
         raise TypeError("Invalid token budget")
     if not 0 < reserved_output_tokens < context_window_tokens:
         raise ValueError("Invalid token budget")
-    if not callable(count_tokens):
-        raise TypeError("Invalid token counter")
+    _require_callable(count_tokens, "Invalid token counter")
     validate_granted_permissions(granted_permissions)
 
     tools: list[ToolDefinition] = []
