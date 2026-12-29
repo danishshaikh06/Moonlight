@@ -59,6 +59,15 @@ class ModelRequest(TypedDict):
     task: TaskData
     tools: list[ToolDefinition]
 
+
+def validate_token_budget(context_window_tokens: int, reserved_output_tokens: int) -> None:
+    """Validate the per-request context window and reserved output limit."""
+    if type(context_window_tokens) is not int or type(reserved_output_tokens) is not int:
+        raise TypeError("Invalid token budget")
+    if not 0 < reserved_output_tokens < context_window_tokens:
+        raise ValueError("Invalid token budget")
+
+
 def _require_callable(value: object, error: str) -> None:
     """Raise TypeError with a fixed message if value is not callable."""
     if not callable(value):
@@ -84,10 +93,7 @@ def build_model_request(
     """
     if type(context) is not AgentContext:
         raise TypeError("Invalid agent context")
-    if type(context_window_tokens) is not int or type(reserved_output_tokens) is not int:
-        raise TypeError("Invalid token budget")
-    if not 0 < reserved_output_tokens < context_window_tokens:
-        raise ValueError("Invalid token budget")
+    validate_token_budget(context_window_tokens, reserved_output_tokens)
     _require_callable(count_tokens, "Invalid token counter")
     validate_granted_permissions(granted_permissions)
 
