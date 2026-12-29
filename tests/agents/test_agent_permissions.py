@@ -6,12 +6,12 @@ from typing import Any
 
 from pydantic import BaseModel
 
-from moonlight.agent_permissions import AGENT_PERMISSIONS, get_effective_permissions
-from moonlight.agent_registry import AGENT_REGISTRY, resolve_agent
-from moonlight.model_request import AgentContext, ModelRequest, ToolDefinition, build_model_request
-from moonlight.schemas import CreateTaskArgs
-from moonlight.tool_registry import TOOL_REGISTRY
-from moonlight.tool_turn import run_tool_turn
+from moonlight.agents.agent_permissions import AGENT_PERMISSIONS, get_effective_permissions
+from moonlight.agents.agent_registry import AGENT_REGISTRY, resolve_agent
+from moonlight.protocol.model_request import AgentContext, ModelRequest, ToolDefinition, build_model_request
+from moonlight.tools.schemas import CreateTaskArgs
+from moonlight.tools.tool_registry import TOOL_REGISTRY
+from moonlight.runtime.tool_turn import run_tool_turn
 
 
 _PLANNER = "planning.planner"

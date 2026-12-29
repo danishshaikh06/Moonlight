@@ -1,11 +1,11 @@
 from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import InitVar, dataclass, field
 
-from moonlight.agent_permissions import get_effective_permissions
-from moonlight.agent_registry import resolve_agent
-from moonlight.model_request import AgentContext, ModelRequest, validate_token_budget
-from moonlight.tool_dispatcher import ToolHandler
-from moonlight.tool_turn import run_tool_turn
+from moonlight.agents.agent_permissions import get_effective_permissions
+from moonlight.agents.agent_registry import resolve_agent
+from moonlight.protocol.model_request import AgentContext, ModelRequest, validate_token_budget
+from moonlight.tools.tool_dispatcher import ToolHandler
+from moonlight.runtime.tool_turn import run_tool_turn
 
 
 @dataclass(frozen=True, kw_only=True, repr=False)

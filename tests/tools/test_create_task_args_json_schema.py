@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 from pydantic import ValidationError
 
-from moonlight.schemas import CreateTaskArgs, create_task_args_json_schema
+from moonlight.tools.schemas import CreateTaskArgs, create_task_args_json_schema
 
 
 class CreateTaskArgsJsonSchemaTests(unittest.TestCase):

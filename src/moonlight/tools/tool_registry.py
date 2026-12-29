@@ -5,7 +5,7 @@ from typing import Any
 
 from pydantic import BaseModel
 
-from moonlight.schemas import CreateTaskArgs, create_task_args_json_schema
+from moonlight.tools.schemas import CreateTaskArgs, create_task_args_json_schema
 
 
 @dataclass(frozen=True)

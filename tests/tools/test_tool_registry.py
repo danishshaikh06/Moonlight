@@ -6,8 +6,8 @@ from dataclasses import FrozenInstanceError, replace
 
 from pydantic import ValidationError
 
-from moonlight.schemas import CreateTaskArgs, create_task_args_json_schema
-from moonlight.tool_registry import TOOL_REGISTRY, ToolSpec
+from moonlight.tools.schemas import CreateTaskArgs, create_task_args_json_schema
+from moonlight.tools.tool_registry import TOOL_REGISTRY, ToolSpec
 
 
 VALID_PAYLOAD = {
@@ -115,7 +115,7 @@ class ToolRegistryTests(unittest.TestCase):
 
     def test_r11_registry_import_is_silent(self) -> None:
         imported = subprocess.run(
-            [sys.executable, "-c", "import moonlight.tool_registry"],
+            [sys.executable, "-c", "import moonlight.tools.tool_registry"],
             capture_output=True,
             text=True,
         )

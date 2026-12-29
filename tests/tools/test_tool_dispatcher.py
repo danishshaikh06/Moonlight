@@ -7,15 +7,15 @@ from unittest.mock import patch
 
 from pydantic import BaseModel, ValidationError
 
-from moonlight import tool_dispatcher
-from moonlight.schemas import CreateTaskArgs
-from moonlight.tool_dispatcher import (
+from moonlight.tools import tool_dispatcher
+from moonlight.tools.schemas import CreateTaskArgs
+from moonlight.tools.tool_dispatcher import (
     ToolCallResult,
     dispatch_tool,
     dispatch_tool_result,
     serialize_tool_result,
 )
-from moonlight.tool_registry import TOOL_REGISTRY
+from moonlight.tools.tool_registry import TOOL_REGISTRY
 
 
 VALID_PAYLOAD = {

@@ -6,11 +6,11 @@ from typing import Any, cast
 
 from pydantic import BaseModel
 
-from moonlight.agent_registry import resolve_agent
-from moonlight.execution_context import AgentExecutionContext
-from moonlight.model_request import AgentContext, ModelRequest, validate_token_budget
-from moonlight.schemas import CreateTaskArgs
-from moonlight.tool_registry import TOOL_REGISTRY
+from moonlight.agents.agent_registry import resolve_agent
+from moonlight.runtime.execution_context import AgentExecutionContext
+from moonlight.protocol.model_request import AgentContext, ModelRequest, validate_token_budget
+from moonlight.tools.schemas import CreateTaskArgs
+from moonlight.tools.tool_registry import TOOL_REGISTRY
 
 
 _Scope = tuple[str, str, str, str]

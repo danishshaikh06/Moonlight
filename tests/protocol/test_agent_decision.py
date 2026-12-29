@@ -5,18 +5,18 @@ from typing import Any
 
 from pydantic import BaseModel
 
-from moonlight.agent_decision import (
+from moonlight.protocol.agent_decision import (
     BlockedDecision,
     FinalDecision,
     ToolDecision,
     agent_decision_json_schema,
     parse_agent_decision,
 )
-from moonlight.decision_json import MAX_DECISION_CHARS
-from moonlight.execution_context import AgentExecutionContext
-from moonlight.model_request import ModelRequest
-from moonlight.schemas import CreateTaskArgs
-from moonlight.tool_turn import MAX_DECISION_CHARS as LEGACY_MAX_DECISION_CHARS
+from moonlight.protocol.decision_json import MAX_DECISION_CHARS
+from moonlight.runtime.execution_context import AgentExecutionContext
+from moonlight.protocol.model_request import ModelRequest
+from moonlight.tools.schemas import CreateTaskArgs
+from moonlight.runtime.tool_turn import MAX_DECISION_CHARS as LEGACY_MAX_DECISION_CHARS
 
 
 _TOOL_REPLY = (

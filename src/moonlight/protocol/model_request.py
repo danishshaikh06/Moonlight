@@ -2,7 +2,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any, TypedDict
 
-from moonlight.tool_registry import (
+from moonlight.tools.tool_registry import (
     TOOL_REGISTRY,
     permission_allows,
     validate_granted_permissions,

@@ -4,13 +4,13 @@ from collections.abc import Callable
 from dataclasses import FrozenInstanceError, fields, replace
 from typing import Any
 
-from moonlight.agent_registry import (
+from moonlight.agents.agent_registry import (
     AGENT_REGISTRY,
     AgentDefinition,
     _build_registry,
     resolve_agent,
 )
-from moonlight.model_request import AgentContext, ModelRequest, build_model_request
+from moonlight.protocol.model_request import AgentContext, ModelRequest, build_model_request
 
 
 _PLANNER_ID = "planning.planner"

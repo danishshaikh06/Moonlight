@@ -4,7 +4,7 @@ from typing import Any, Literal, TypedDict
 
 from pydantic import BaseModel, ValidationError
 
-from moonlight.tool_registry import (
+from moonlight.tools.tool_registry import (
     TOOL_REGISTRY,
     ToolSpec,
     permission_allows,

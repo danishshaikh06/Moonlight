@@ -20,7 +20,7 @@ The final review found no blocking defects within the locked scope. Dan accepted
 | Reject malformed decisions and invalid arguments | U06–U10 exercised duplicate keys, nonfinite numbers, malformed envelopes, the 65,536-character boundary and schema checks. Rejections returned INVALID_ARGUMENTS. |
 | Bound failures and preserve cancellation | U11–U12 and U14–U18. Handler failures returned TOOL_FAILED without replay. Trusted callback errors and cancellation propagated. Concurrent turns kept independent state. |
 
-The [turn implementation](../../../src/moonlight/tool_turn.py) and [integration tests](../../../tests/test_tool_turn.py) demonstrate the connection across components. TOOL_UNAVAILABLE covers hidden, unknown and denied tools. This result gives no evidence that a task was persisted.
+The [turn implementation](https://github.com/danishshaikh06/Moonlight/blob/97b64a872eae906136300f1b34e0a84a547d8168/src/moonlight/tool_turn.py) and [integration tests](https://github.com/danishshaikh06/Moonlight/blob/97b64a872eae906136300f1b34e0a84a547d8168/tests/test_tool_turn.py) demonstrate the connection across components. TOOL_UNAVAILABLE covers hidden, unknown and denied tools. This result gives no evidence that a task was persisted.
 
 ## Verification and approval history
 

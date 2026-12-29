@@ -6,10 +6,10 @@ from typing import Any
 
 from pydantic import BaseModel
 
-from moonlight.model_request import AgentContext, ModelRequest
-from moonlight.schemas import CreateTaskArgs
-from moonlight.tool_registry import TOOL_REGISTRY
-from moonlight.tool_turn import run_tool_turn
+from moonlight.protocol.model_request import AgentContext, ModelRequest
+from moonlight.tools.schemas import CreateTaskArgs
+from moonlight.tools.tool_registry import TOOL_REGISTRY
+from moonlight.runtime.tool_turn import run_tool_turn
 
 
 _SUCCESS = '{"ok":true}'

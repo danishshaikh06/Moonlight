@@ -4,9 +4,9 @@ from typing import Any
 
 from pydantic import BaseModel
 
-from moonlight.model_request import AgentContext, ModelRequest, build_model_request
-from moonlight.tool_dispatcher import dispatch_tool_result
-from moonlight.tool_registry import TOOL_REGISTRY
+from moonlight.protocol.model_request import AgentContext, ModelRequest, build_model_request
+from moonlight.tools.tool_dispatcher import dispatch_tool_result
+from moonlight.tools.tool_registry import TOOL_REGISTRY
 
 
 _CREATE_GRANTS = frozenset({"tasks:create"})

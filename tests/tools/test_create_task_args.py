@@ -10,7 +10,7 @@ from itertools import product
 from pydantic import ValidationError
 
 import moonlight
-from moonlight.schemas import CreateTaskArgs
+from moonlight.tools.schemas import CreateTaskArgs
 
 
 VALID_PAYLOAD = {
@@ -163,7 +163,7 @@ class CreateTaskArgsTests(unittest.TestCase):
     def test_t12_imports_are_silent_and_cli_greeting_is_preserved(self) -> None:
         # Use a fresh interpreter so prior imports cannot mask import-time output.
         imported = subprocess.run(
-            [sys.executable, "-c", "import moonlight; import moonlight.schemas"],
+            [sys.executable, "-c", "import moonlight; import moonlight.tools.schemas"],
             capture_output=True,
             text=True,
             check=True,

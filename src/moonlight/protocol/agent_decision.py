@@ -2,7 +2,7 @@ from typing import Annotated, Any, Literal
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, TypeAdapter
 
-from moonlight.decision_json import decode_decision_object
+from moonlight.protocol.decision_json import decode_decision_object
 
 
 def _reject_blank(value: str) -> str:

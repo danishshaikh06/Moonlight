@@ -1,10 +1,10 @@
 from collections.abc import Awaitable, Callable, Mapping
 from typing import Any
 
-from moonlight.decision_json import MAX_DECISION_CHARS as MAX_DECISION_CHARS
-from moonlight.decision_json import decode_decision_object
-from moonlight.model_request import AgentContext, ModelRequest, build_model_request
-from moonlight.tool_dispatcher import (
+from moonlight.protocol.decision_json import MAX_DECISION_CHARS as MAX_DECISION_CHARS
+from moonlight.protocol.decision_json import decode_decision_object
+from moonlight.protocol.model_request import AgentContext, ModelRequest, build_model_request
+from moonlight.tools.tool_dispatcher import (
     ToolCallResult,
     ToolHandler,
     dispatch_tool_result,
