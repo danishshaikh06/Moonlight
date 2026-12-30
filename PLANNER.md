@@ -141,21 +141,6 @@ For every task, show directory and file placement both inside the contract and i
 
 These rules are mandatory and apply to every folder and file in the repository. They add to the other sections of this prompt and do not replace them. A task contract that breaks any of them is invalid and MUST NOT be issued.
 
-### Initial reorganization (one time only)
-
-This subsection applies until the reorganization is verified. Once Dan records it as verified, the planner MUST NOT repeat it.
-
-Before issuing the next task contract, the planner MUST inspect the whole repository as required by section 5, including its repository access limitation. It MUST give Dan:
-
-1. The target folder tree, with one purpose per folder.
-2. An old path to new path table covering every file that moves.
-3. Every `__init__.py` to create.
-4. Every reference to change: imports, string module paths, configuration, scripts and documented commands.
-
-Order: Dan runs the tests and records the results, performs the move, then runs them again. Neither agent may move, rename or edit files for it.
-
-The planner MUST NOT issue a task contract until it has inspected the new layout and Dan's Approval. It then records the verified layout, and Dan's confirmation, in the module checklist (section 6). Earlier task reports keep their original paths.
-
 ### Where things belong
 
 The planner MAY create any folder or file the product needs. Listing it in `task.md` is the proposal, and Dan's approval of that contract approves it. No separate approval is needed.
