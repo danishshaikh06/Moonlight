@@ -12,7 +12,7 @@
 | Modified | `src/moonlight/runtime/short_term_memory.py` | Adds optional request projection through the existing request builder. |
 | Created | `tests/runtime/test_long_term_memory.py` | Adds focused tests K01–K16 using real runtime components and deterministic callbacks. |
 | Created | `docs/implementation/module-02/task-08/task_summary.md` | Records the understanding Dan approved before implementation. |
-| Created | `docs/implementation/module-02/task-08/task_completed_summary.md` | Records candidate inspection, supplied results and outstanding evidence. |
+| Created and updated | `docs/implementation/module-02/task-08/task_completed_summary.md` | Records candidate inspection, local results and hosted verification. |
 
 Deletions. None. The Task 08 contract was already present in the working tree before the understanding stage.
 
@@ -27,7 +27,7 @@ Deletions. None. The Task 08 contract was already present in the working tree be
 
 ### Candidate inspection
 
-At handoff and evidence review, the local branch was `main` at `2de114763d81233b97d241d58e4ac3dfc7f79587`. The checkout had the tracked short-term memory edit and the untracked Task 08 contract, understanding report, store and test module. The index was clean. The current Python blob IDs match the implementation handoff. These IDs describe the reviewed checkout. The supplied test excerpt did not include the tested revision, working-tree state or blob IDs.
+At handoff and initial evidence review, the local branch was `main` at `2de114763d81233b97d241d58e4ac3dfc7f79587`. The checkout had the tracked short-term memory edit and the untracked Task 08 contract, understanding report, store and test module. The index was clean. Before the hosted verification update, the local branch `module-02-task-08` was clean at `bd7f5f8204f7261bfd26fa36687b8623d381205a`. Its three Python blob IDs match the implementation handoff. The supplied local test excerpt omitted the tested revision, working-tree state and blob IDs. The hosted run establishes the tested candidate identity independently.
 
 | File | Reviewed Git blob |
 |---|---|
@@ -37,15 +37,23 @@ At handoff and evidence review, the local branch was `main` at `2de114763d81233b
 
 Source inspection confirmed that the store retains the two scope strings and the immutable fact tuple. Exact type and scope checks precede writes and request callbacks. Diagnostics use fixed text. Request projection reads current knowledge once and leaves the existing builder responsible for tool selection and the complete token count. The diff contains no dispatch, CLI, dependency or existing test changes. The coding agent did not run checks.
 
+### Hosted CI evidence
+
+PR #6 ran `./scripts/check.sh` at merge checkout `c5dda78611b58db2434f96e2ed84153debb98c5e`. The job log records the exact checkout SHA, uv 0.14.0, managed CPython 3.11.18, Ruff 0.17.8 and basedpyright 1.40.3. Setup, lint, formatting, types and tests each passed with exit `0`. Basedpyright reported zero errors, warnings and notes. All 246 discovered tests ran and passed in 0.387 seconds with zero failures, errors, skips, expected failures, unexpected successes and discovery errors. [PR #6 GitHub Actions job](https://github.com/danishshaikh06/Moonlight/actions/runs/52762947473/job/163308068054?pr=6)
+
+GitHub returned the same three Python blob IDs shown above at the tested merge checkout. The comparison between Task 08 commit `bd7f5f8204f7261bfd26fa36687b8623d381205a` and the merge checkout showed zero file differences. [GitHub commit comparison](https://github.com/danishshaikh06/Moonlight/compare/bd7f5f8204f7261bfd26fa36687b8623d381205a...c5dda78611b58db2434f96e2ed84153debb98c5e)
+
+Comparing the fully qualified passing test IDs in the two hosted logs confirmed that PR #6 retained all 230 distinct Task 07 baseline IDs, including H01–H18, and added exactly K01–K16. This resolves the candidate identity, setup, type warning and regression evidence gaps recorded at initial review. [Task 07 baseline job](https://github.com/danishshaikh06/Moonlight/actions/runs/52757780300/job/163290495647?pr=5)
+
 ### Acceptance criteria
 
 | Criterion | Evidence and outcome |
 |---|---|
-| A | Source inspection and reported K01–K04, K09, K11 and K13 passes support exact project and agent isolation, independent instances and cross-run reuse. Tested candidate identity is pending. |
-| B | Source inspection and reported K02 and K05–K09 passes support explicit approval, exact text validation, capacity, duplicate handling, withdrawal and atomic rejection. Tested candidate identity is pending. |
-| C | Source inspection and reported K10–K16 passes support optional projection, ordering, lookup before callbacks, current grants, budget boundaries and error propagation. H01–H18 are unchanged in the candidate. The aggregate full-suite result matches the expected count, and the full-suite IDs are pending. |
-| D | Source inspection and reported K03–K05, K11, K13–K14 and K16 passes support denial before disclosure, no automatic promotion and separation of stored text from authority, progress and run history. Tested candidate identity is pending. |
-| E | The diff and approval match the authorized scope. Both supplied exit codes are zero and the focused names match. Matching execution evidence requires the tested revision, working-tree state, three blob IDs, setup and type-warning output, the full regression IDs, and matching hosted evidence if applicable. |
+| A | Met. Source inspection and K01–K04, K09, K11 and K13 passes support exact project and agent isolation, independent instances and cross-run reuse. |
+| B | Met. Source inspection and K02 and K05–K09 passes support explicit approval, exact text validation, capacity, duplicate handling, withdrawal and atomic rejection. |
+| C | Met. Source inspection and K10–K16 passes support optional projection, ordering, lookup before callbacks, current grants, budget boundaries and error propagation. All 18 unchanged Task 07 cases passed in the hosted suite. |
+| D | Met. Source inspection and K03–K05, K11, K13–K14 and K16 passes support denial before disclosure and separation of explicitly approved text from authority, progress and run history. |
+| E | Met. The diff and approval match the authorized scope. The tested checkout matches the reviewed candidate, all four hosted phases passed, and the 246 hosted passes include all 230 baseline IDs and the same 16 named tests that passed locally. |
 
 ## 4. Deviations
 
@@ -53,8 +61,8 @@ None.
 
 ## 5. Remaining issues
 
-No implementation defects were reported or identified by inspection. The completion decision awaits the missing test provenance and regression evidence above. No Task 08 hosted run was supplied. The application owns scope authorization, content screening and sequential access. Withdrawal affects subsequent reads and builds. A full fact snapshot can exceed the destination budget even at zero history depth.
+No implementation defects were reported or identified by inspection. The application owns scope authorization, content screening and sequential access. Withdrawal affects subsequent reads and builds. A full fact snapshot can exceed the destination budget even at zero history depth. Planner review, Dan's acceptance and authorization to update the module documents are pending.
 
 ## 6. Final status
 
-**BLOCKED**
+**COMPLETED**
