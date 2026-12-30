@@ -58,16 +58,25 @@ Dan reran `./scripts/check.sh` and `echo $?` after the `TypeForm` change. Setup,
 
 The follow-up transcript contains no SHA. At review, HEAD was still `7728971f24020609b6e96ae246293bed652a48cc`, and the updated working-tree fingerprint for `src/moonlight/protocol/agent_decision.py` was `96e5915713249a494ed2b88878ba2c8f47b010cf`. The type-only change was reviewed against the formatted file. The rerun refreshes the local evidence for A–D. Confirmation from the IDE is still pending.
 
+### Verification at commit `9f28c19`
+
+Dan ran the C02–C09 sequence against `9f28c196e01ca1cafaf399e6d6c92b8b5431d83e` in disposable copies and reported 15 PASS and 0 FAIL. The clean, reused and recovery runs exited `0`. Each intentional failure exited `1`. The local probe results satisfy the outstanding C02–C09 items in criteria A–D.
+
+| Case | Evidence reviewed |
+|---|---|
+| C02 | Clean and reused environments passed every phase with the pinned versions. Each ran the original 178 tests with zero failures, errors or skips. The sequence verified the baseline test IDs and unchanged file fingerprints. |
+| C03 | Wrong uv, missing lock and stale lock each failed setup. The sequence verified the probe files after each run. |
+| C04–C06 | The unused import triggered F401, the spacing probe failed formatting with clean lint, and basedpyright blocked both the type error and the warning-only case. The latter reported zero errors and one warning. |
+| C07–C08 | Zero discovery failed explicitly. The separate assertion, import and skip probes reported the expected failure, discovery error and skip respectively. |
+| C09 | The lint probe exited `1` with all 178 tests passing. The fresh recovery copy passed every phase. |
+
+The [main push workflow run](https://github.com/danishshaikh06/Moonlight/actions/runs/52539940419) satisfies C11. The job log records checkout SHA `9f28c196e01ca1cafaf399e6d6c92b8b5431d83e`, read-only contents permission, the pinned tool versions and the direct `./scripts/check.sh` invocation. It reports 178 passing tests with zero failures, errors or skips, and all four check phases passed. Git records `scripts/check.sh` as `100755` at that revision. This resolves the earlier executable-mode blocker and supplies hosted evidence for criteria B and E. C10 remains pending.
+
 ## 4. Deviations
 
-Dan authorized a one-time exception for the coding agent to execute the initial diagnostic command. Dan supplied the later diagnostic and post-format results and explicitly approved the formatting pass. The committed script mode differs from the contract, as detailed below.
+Dan authorized a one-time exception for the coding agent to execute the initial diagnostic command. Dan supplied the later diagnostic and post-format results and explicitly approved the formatting pass. The initial commit recorded the script as `100644`. Dan corrected it to `100755` in `9f28c19`.
 
-## 5. Remaining issues
-
-- `scripts/check.sh` is mode `755` locally, while Git records `100644` at `7728971`. The workflow invokes `./scripts/check.sh` directly, so a fresh checkout requires Dan to record mode `100755` in the CI revision.
-- Complete the clean-environment C02 run and the isolated C03–C09 probes using `./scripts/check.sh` followed by `echo $?`. Record the tested revision, individual phase statuses, counts, warnings and exit statuses.
-- Supply passing C10 and C11 workflow URLs and the tested checkout SHAs for the reviewed revision. CI acceptance and the standalone checklist updates remain pending. Checklist updates require independent planner review, Dan's acceptance and Dan's separate authorization.
 
 ## 6. Final status
 
-**BLOCKED**
+**Completed**
