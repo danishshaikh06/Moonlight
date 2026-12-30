@@ -63,7 +63,7 @@ Each module checklist has a separate directory. The first task uses these paths.
 | `docs/implementation/module-01/checklist.md` | Planner proposes, Dan places, coding agent updates after Dan’s authorization |
 | `docs/implementation/module-01/checklist_completion_summary.md` | Coding agent after Dan’s authorization, planner reviews final closeout |
 
-Use the corresponding two-digit module and task numbers for later work. Keep both task reports beside the approved contract. Never overwrite an earlier task’s records or generate future reports as placeholders. If the current task already has records, read them and establish which approval or evidence is outstanding. Preserve the review history when recording corrections.
+Use the corresponding two-digit module and task numbers for later work. A standalone task outside the module count uses `docs/implementation/standalone/<id>/` in place of the module directory. Keep both task reports beside the approved contract. Never overwrite an earlier task’s records or generate future reports as placeholders. If the current task already has records, read them and establish which approval or evidence is outstanding. Preserve the review history when recording corrections.
 
 ## 3. Mandatory execution cycle
 
@@ -169,27 +169,42 @@ After writing `task_completed_summary.md`, stop. Only after the planner has revi
 
 The Coding Agent is strictly prohibited from:
 
-Reading or opening PLANNER.md.
-Using its contents as implementation instructions.
-Referencing or reproducing its planning procedures.
-Modifying, deleting or overwriting it.
+- Reading or opening PLANNER.md.
+- Using its contents as implementation instructions.
+- Referencing or reproducing its planning procedures.
+- Modifying, deleting or overwriting it.
 
 The Coding Agent must use the following authoritative documents instead:
 
-AGENTS.md for repository engineering instructions.
-The specifically assigned and Dan-approved task.md for implementation requirements.
-Applicable nested AGENTS.md files for directory-specific instructions.
+- AGENTS.md for repository engineering instructions.
+- The specifically assigned and Dan-approved task.md for implementation requirements.
+- Applicable nested AGENTS.md files for directory-specific instructions.
 
 If a task appears to require information available only in PLANNER.md, stop and request clarification from Dan.
 
 The Coding Agent does not access PLANNER.md unless Dan explicitly authorizes an exception.
 
 ## 10. Folder and file placement
-Create, move or rename only the folders and files listed in the approved `task.md`. Only `task_summary.md` and `task_completed_summary.md` count as listed automatically. Folder reorganization moves and renames are Dan’s. If anything else is needed, stop and ask Dan. Every Python package under `src/` and `tests/` must have `__init__.py`. Code in `src/` must not import from tests, scripts, benchmarks or examples.
+Create, move or rename only the folders and files listed in the approved `task.md`. Only `task_summary.md`, `task_completed_summary.md` and `docs/failure-log.md` (section 12) count as listed automatically. Folder reorganization moves and renames are Dan’s. If anything else is needed, stop and ask Dan. Every Python package under `src/` and `tests/` must have `__init__.py`. Code in `src/` must not import from tests, scripts, benchmarks or examples.
 
 ## 11. CI, linting and formatting
-These rules apply once the tooling exists.
 - `.github/workflows/ci.yml` and `scripts/check.sh` define the required checks. `pyproject.toml` holds the tool settings.
 - Code must be written to pass them. Do not add ignore comments, skip tests or relax settings without Dan's approval.
 - After implementation approval, if Ruff is already configured and installed, you may run `uv run --no-sync ruff format` on the files you created or modified. Test results from before formatting are stale. Dan runs all checks, as section 6 requires.
 - Include `scripts/check.sh` in the test handoff.
+
+## 12. Failure log
+
+`docs/failure-log.md` records failures worth learning from. When preparing the completion report, or when reporting a blocker, the coding agent appends an entry only if the task had a failure that:
+
+- passed its own review and then failed Dan's tests or CI,
+- blocked the task or forced a change to the approved contract, or
+- repeated a cause already in the log.
+
+Each entry has: date, task ID, what failed, the cause (marked **confirmed** or **suspected**), the fix (or "open") and how to prevent a repeat.
+
+- Do not log typos, formatting, lint findings, deliberate negative tests or other small mistakes fixed during normal work.
+- Add at most one entry per cause in each task, and none if nothing qualifies.
+- Use only this one file. Create it if it does not exist, otherwise append to it. Never create any other log file for failures.
+- Keep entries short, include no secrets and never edit or delete earlier ones.
+- Propose rule changes to Dan. Never edit a rulebook on the strength of an entry.

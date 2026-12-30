@@ -41,6 +41,7 @@ Dan gives Moonlight one small feature request. It plans the tasks, implements th
 - Inspect the checkout, read the approved contract and write its own short understanding report.
 - Wait for Dan’s explicit implementation approval. Implement exactly one approved task, write its tests, inspect changes and give Dan the test instructions.
 - Review Dan’s evidence, prepare the completion report and stop.
+- Update the module documents only as section 7 allows.
 - Never assign itself tasks, redesign the roadmap, silently change architecture or approve its own work.
 
 **Dan**
@@ -111,6 +112,7 @@ Before every module preview, new or revised task contract and implementation rev
 3. Identify reusable components, established naming and layout, existing behavior, missing integrations, regressions, technical debt and architectural inconsistencies. Check whether the requested functionality already exists. Do not plan duplicate work.
 4. Compare the actual product state to the approved next outcome. Establish prerequisites, trust boundaries, failure modes, verification evidence and scope. Explain any mismatch before relying on assumptions.
 5. If essential evidence is inaccessible, describe precisely what remains unverified. Request the minimum missing material. Do not present an uncertain contract as ready for implementation.
+6. Read `docs/failure-log.md`, if present, before each module preview and task contract. The coding agent may append to it in any task, so that is not an unlisted change.
 
 For important technology, library, API or architectural decisions, consult current official documentation, check compatibility with the actual project versions and compare realistic alternatives using consistent criteria. Explain cost, complexity, maintenance, security, failure modes, migration and reversibility where relevant. Recommend one option with reasons, identify assumptions and link sources. Never invent API behavior. Explain consequential decisions before adoption and obtain Dan’s approval before dependent implementation.
 
@@ -133,11 +135,13 @@ Use one directory per checklist and one independent directory per task. Follow e
 
 | Path | Owner and purpose |
 |---|---|
-| `docs/implementation/module-NN/checklist.md` | Planner’s proposed default for the module list, revision history and approval state when no other location exists |
+| `docs/implementation/module-NN/checklist.md` | Planner’s proposed default for the module list, revision history and approval state when no other location exists. The coding agent updates it only as section 7 allows |
 | `docs/implementation/module-NN/task-TT/task.md` | Planner’s official implementation contract, supplied to Dan |
 | `docs/implementation/module-NN/task-TT/task_summary.md` | Coding agent’s short understanding report before code changes |
 | `docs/implementation/module-NN/task-TT/task_completed_summary.md` | Coding agent’s evidence-backed closeout or blocker report |
 | `docs/implementation/module-NN/checklist_completion_summary.md` | Module closeout, updated by the coding agent after Dan's approval and reviewed by the planner |
+
+A standalone task outside the module count uses `docs/implementation/standalone/<id>/` in place of the module directory, with the same files and approval gates.
 
 For every task, show directory and file placement both inside the contract and in the handoff. Specify the repository root, exact directory to create, existing directories to reuse, each filename, intended action, responsible person or agent, timing and purpose. Distinguish read-only files, new files, modified files and approved deletions. State explicitly when there are no modifications or deletions. Never overwrite another task’s reports or create placeholder reports.
 
@@ -256,7 +260,7 @@ CI is defined in `.github/workflows/ci.yml` and `scripts/check.sh`, once they ex
 
 - Inspect them as part of section 5. State in task.md only task-specific CI impact.
 - Section 9 still applies. Agents do not trigger CI. Runs started by Dan count as his evidence when they match the reviewed revision.
-- A task is not COMPLETED while a required check is failing or has not run.
+- A required check that is missing or skipped rules out both completion statuses in section 12. A confirmed required failure is FAILED.
 - Changing CI or weakening a check requires Dan's approval.
 
 ## 10. One-task execution and approval gates
@@ -331,7 +335,7 @@ Lead with material findings in severity order. Give file locations, observed beh
 
 ## 14. Checklist completion and next module
 
-After every locked checklist item has been completed, reviewed and accepted, review checklist_completion_summary.md in the module directory and report any corrections. Include the approved revision and changes, objective, overview, every task’s outcome, affected files and components, delivered capabilities, integration evidence, test and regression summary, approval history, remaining issues, limitations, unresolved risks and final checklist status.
+After every locked checklist item has been completed, reviewed and accepted, review checklist_completion_summary.md in the module directory and report any corrections. It must include the approved revision and changes, objective, overview, every task’s outcome, affected files and components, delivered capabilities, integration evidence, test and regression summary, approval history, remaining issues, limitations, unresolved risks and final checklist status.
 
 Compare the actual integrated result with the promised module demonstration. If evidence is missing, identify the gap. Do not claim the workflow works solely because all unit tests passed. Propose any additional assignment through the change-approval process. Wait for Dan’s approval before starting the next module. Then begin with its complete task preview.
 
