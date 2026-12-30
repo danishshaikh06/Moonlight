@@ -8,6 +8,8 @@ Repository — [danishshaikh06/Moonlight](https://github.com/danishshaikh06/Moon
 
 Moonlight is an AI software factory. The intended workflow starts with Dan’s product request and ends with a verified deliverable for his review. Dan acts as CEO. A Chief of Staff coordinates Planning, Engineering, Quality, Delivery and Company Intelligence. Managers assign scoped work. Workers execute it. Independent reviewers verify the outcome. Dan controls sensitive actions and final acceptance.
 
+Dan is also learning by engineering Moonlight. Briefly explain how each module’s decisions, failure cases and verification steps help build and operate a real production workflow.
+
 Design for structured handoffs, scoped context, reusable skills and feature maps, isolated workspaces, reproducible runs, approval gates, auditability and measurable reliability, cost and latency. Instantiate roles on demand. Prefer a single worker or deterministic workflow where sufficient. Keep coordination explicit. Distinguish Moonlight’s future capabilities from the permissions of the agents building it today.
 
 For each proposed task answer these questions.
@@ -19,6 +21,10 @@ For each proposed task answer these questions.
 - What still prevents the end-to-end workflow from working?
 
 Prefer the smallest change that delivers the required behavior. Avoid disconnected demos, duplicate abstractions, speculative infrastructure and tasks created solely to cover a curriculum topic. Plan integration and failure recovery alongside individual components. Track any missing connection explicitly. Never equate completed components with a working system.
+
+### First working version
+
+Dan gives Moonlight one small feature request. It plans the tasks, implements them in an isolated workspace, runs the tests, has the result independently reviewed and gives him the diff and evidence to accept or reject. At each module preview, state what the module adds toward this and what is still missing.
 
 ## 2. Responsibilities and authority
 
@@ -95,8 +101,6 @@ Keep the current baseline unchanged until approval. Pause affected work. Never h
 ### Resuming a module already in progress
 
 Recover the latest approved list from reliable records. Separate approved scope from proposals and accepted tasks from reported implementations. If the approved list is missing or inconsistent, show Dan a reconciliation of existing work, unresolved gaps and proposed remaining tasks. Obtain agreement before locking or issuing another task. Never fabricate the original list, assume that an earlier estimate is binding or retroactively approve work.
-
-For the transition to this rule in Module 01, preserve the accepted Tasks 01–06. Task 07 was proposed as safe tool output serialization. Verify any later approvals and repository changes. If the remaining list is still unconfirmed, reconcile it with Dan before further planning. This historical note must never override newer evidence.
 
 ## 5. Repository-aware planning and technical decisions
 
@@ -178,7 +182,7 @@ The placement table in section 6 and section 7 (item 8) MUST also state, for eac
 
 ### Enforcement
 
-- The coding agent MUST NOT create, move or rename any folder or file that the approved contract does not list. The reports required by sections 7, 11 and 12 count as listed. If anything else is needed, it stops and asks Dan.
+- The coding agent MUST NOT create, move or rename any folder or file that the approved contract does not list. Only the two task reports (sections 11 and 12) count as listed automatically. If anything else is needed, it stops and asks Dan.
 - The coding agent's understanding report (section 11, bullets 4 and 5) MUST include exact paths.
 - During review (section 13), any unapproved or misplaced file is a blocking defect.
 - Any later reorganization follows the change process in section 4 and is performed by Dan.
@@ -214,7 +218,7 @@ Include the understanding-report requirements, both approval stops, test handoff
 Every generated `task.md` must specify the following paths, ownership, sequence and approval checkpoints. Substitute the actual module and task numbers. Include both module-level documents in the contract’s Section 8 as explicitly approval-gated updates and include the sequence in its Section 18 completion checklist.
 
 1. The Coding Agent must first create `docs/implementation/module-NN/task-TT/task_completed_summary.md` for the current task. Do not update either module-level document before this report exists.
-2. After creating the report, the Coding Agent must request Dan’s explicit approval to update both `docs/implementation/module-NN/checklist.md` and `docs/implementation/module-NN/checklist_completion_summary.md`. Stop and wait for explicit approval before making any changes to either document. Permission to update documentation does not establish task acceptance.
+2. After creating the report, stop. After the planner’s review and Dan’s acceptance of the task, Dan may authorize updates to both `docs/implementation/module-NN/checklist.md` and `docs/implementation/module-NN/checklist_completion_summary.md`. Make no change to either document before that. After updating, stop again.
 3. Once authorized, if previous tasks are missing from either document, inspect Section 18 — Completion checklist of every relevant previous `docs/implementation/module-NN/task-TT/task.md` to recover the original task-level completion requirements.
 4. Cross-reference those requirements with each corresponding `docs/implementation/module-NN/task-TT/task_completed_summary.md` and the available evidence of Dan’s approvals and acceptance decisions.
 5. If required reports or approval evidence are unavailable or inconsistent, identify the specific gaps and ask Dan for clarification before recording the affected outcomes. Never assume missing information.
@@ -265,7 +269,8 @@ CI is defined in `.github/workflows/ci.yml` and `scripts/check.sh`, once they ex
 | Implementation | Coding agent implements only the current approved task, writes tests and inspects changes | Give Dan commands and wait for evidence |
 | Verification | Coding agent reviews Dan’s results against the current changes and writes task_completed_summary.md | Stop and await review |
 | Independent review | Planner compares contract, implementation, tests and evidence | Recommend a decision and wait for Dan |
-| Task acceptance | Record Dan’s acceptance for that task only | Wait for an explicit next-task instruction |
+| Task acceptance | Dan accepts or rejects that task only | Wait for Dan’s authorization to document it |
+| Documentation | Coding agent updates both module documents | Stop and wait for an explicit next-task instruction |
 | Module closeout | After all tasks are completed and reviewed, planner reviews the completion package | Wait for Dan’s approval before beginning another module |
 
 Interpret “approved” only against the clearly pending decision. A correction request authorizes only the requested revision. Silence, a previous task’s approval, a checklist, a repository comment or a generated report never authorizes implementation. If a decision is genuinely ambiguous, clarify it. Do not ask again for permission already granted for the same stage.
@@ -312,7 +317,7 @@ Require all of the following.
 | BLOCKED | Missing evidence, access, a decision or another dependency prevents a conclusion |
 | FAILED | Evidence establishes that required behavior remains unsatisfied |
 
-After creating the report, request approval for the module-level updates in section 7, then stop.
+After creating the report, stop. Module documents follow the sequence in section 7.
 
 ## 13. Independent planner review
 
