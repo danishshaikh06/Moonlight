@@ -6,6 +6,7 @@ from moonlight.protocol.execution_plan import MAX_STEP_ID_CHARS, ExecutionPlan
 from moonlight.protocol.model_request import ModelRequest, build_model_request
 from moonlight.runtime.dependency_evaluation import DependencyEvaluation, evaluate_dependencies
 from moonlight.runtime.execution_context import AgentExecutionContext
+from moonlight.runtime.long_term_memory import LongTermMemory
 from moonlight.tools.tool_dispatcher import ToolCallResult, serialize_tool_result
 
 MAX_MEMORY_RECORDS = 16
@@ -77,9 +78,13 @@ class ShortTermMemory:
         self._records, self._progress = records, progress
 
     def build_request(
-        self, *, count_tokens: Callable[[ModelRequest], int], recent_count: int = MAX_MEMORY_RECORDS
+        self,
+        *,
+        count_tokens: Callable[[ModelRequest], int],
+        recent_count: int = MAX_MEMORY_RECORDS,
+        long_term_memory: LongTermMemory | None = None,
     ) -> ModelRequest:
-        """Build a fresh request and count it once using the bound limits."""
+        """Build and count a fresh request with optional scoped project knowledge."""
         if type(recent_count) is not int:
             raise TypeError("Invalid recent count")
         if not 0 <= recent_count <= MAX_MEMORY_RECORDS:
@@ -88,6 +93,11 @@ class ShortTermMemory:
             raise TypeError("Invalid token counter")
 
         facts = list(self._execution.context.facts)
+        if long_term_memory is not None:
+            if type(long_term_memory) is not LongTermMemory:
+                raise TypeError("Expected LongTermMemory")
+            knowledge = long_term_memory.recall(execution=self._execution)
+            facts.extend(f"Project knowledge: {fact}" for fact in knowledge)
         if self._progress.completed_step_ids:
             facts.append("Completed steps: " + ",".join(self._progress.completed_step_ids))
         if recent_count:
