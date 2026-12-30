@@ -26,11 +26,11 @@ Dan placed `docs/implementation/module-02/task-06/task.md`. Existing files modif
 | `./scripts/check.sh` followed by `echo $?` | The supplied output tail reports `4 passed, 0 failed` and overall exit `0`. Unittest discovered and ran 212 tests in 0.432 seconds. All 212 passed, with zero failures, errors, skips, expected failures, unexpected successes and discovery errors. |
 | `uv run --no-sync python -munittest -v tests.runtime.test_dependency_evaluation` followed by `echo $?` | All 16 listed IDs D01–D16 passed in 0.004 seconds, with exit `0`. The names match the reviewed test module. |
 
-The full-check tail and script establish a passing phase summary for lint, formatting, types and tests. The supplied excerpt omits the setup and type-check output, the full-suite test ID list and the test-time HEAD and blob fingerprints. The 212 count matches the expected 196 baseline tests plus D01–D16. Confirming the exact retained baseline IDs and the reported tool versions and warnings requires the corresponding output.
+The full-check tail and script establish a passing phase summary for lint, formatting, types and tests. The local excerpt includes the full-suite counts and all focused test IDs. The source inspections below establish candidate identity, and the hosted logs independently establish tool versions, warning counts and exact full-suite test IDs.
 
 ### Source inspection and candidate identity
 
-The checkout under review is `main` at `b11fca1f7b1b71a7b4d24cfa749644ade62f55fd`. Staged and unstaged tracked diffs were empty. Both Python additions were untracked and matched the fingerprints in the test handoff. This identifies the inspected candidate. Matching the test run to the candidate remains pending test-time identity evidence.
+At test handoff and when Dan’s results were reviewed, the checkout was `main` at `b11fca1f7b1b71a7b4d24cfa749644ade62f55fd`, with empty staged and unstaged tracked diffs and the same two untracked Python blob fingerprints. The 16 test names in Dan’s focused output match those files. The subsequent Task 06 commit `3b3903f2c2e8dc517d23a6da5004be0e7fd4ee8b` contains both reviewed blobs, and GitHub’s comparison reports zero file differences between that commit and the tested PR merge checkout. [GitHub commit comparison](https://github.com/danishshaikh06/Moonlight/compare/3b3903f2c2e8dc517d23a6da5004be0e7fd4ee8b...989506c60de613c03dea0535ebf1e12d74de1176)
 
 | Path | Reviewed Git blob |
 |---|---|
@@ -41,15 +41,17 @@ The scan uses the supplied completion set throughout. A newly ready step cannot 
 
 ### Hosted CI evidence
 
-Candidate-specific checkout SHA, job link and blob comparison have yet to be established. The [documented main-branch check](https://github.com/danishshaikh06/Moonlight/actions/runs/52704576486) is baseline evidence for Task 05. Task 06’s two Python files are outside the baseline commit.
+PR #3’s `Moonlight checks` job recorded merge checkout `989506c60de613c03dea0535ebf1e12d74de1176` and passed `./scripts/check.sh`. Setup used uv 0.14.0, managed CPython 3.11.18, Ruff 0.17.8 and basedpyright 1.40.3. Setup and all four phases passed with exit `0`. Ruff reported 36 files already formatted. basedpyright reported zero errors, warnings and notes. Unittest discovered and ran 212 tests in 0.260 seconds, with zero failures, errors, skips, expected failures, unexpected successes or discovery errors. [PR #3 GitHub Actions job](https://github.com/danishshaikh06/Moonlight/actions/runs/52709367144/job/163127519675?pr=3)
+
+Comparison of the two hosted test ID lists confirmed that the Task 06 run retained all 196 distinct baseline IDs and added exactly D01–D16. The hosted PR check and file comparison resolve the candidate verification gaps recorded in the initial report. [Baseline GitHub Actions job](https://github.com/danishshaikh06/Moonlight/actions/runs/52704576486/job/163111817691)
 
 | Criterion | Evidence | Outcome |
 |---|---|---|
-| A | Interface inspection and reported passes for D01–D06, D13 and D16 cover exact type, immutability, declaration order, partition and initial and terminal states. | Supported by inspection and reported focused results. Candidate match pending. |
-| B | Scan inspection and reported passes for D02–D07 and D14–D16 cover incomplete prerequisites, no cascading readiness, both diamond branches, isolation and the 128-step limit. | Supported by inspection and reported focused results. Candidate match pending. |
-| C | Validation inspection and reported passes for D07–D12, D15 and D16 cover exact errors and precedence, malformed and inconsistent progress, bounded IDs and diagnostic redaction. | Supported by inspection and reported focused results. Candidate match pending. |
-| D | Import and call-site inspection and reported passes for D03 and D13–D15 cover real parser interoperability, immutable inputs, independent calls and absence of operational effects. | Supported by inspection and reported focused results. Candidate match pending. |
-| E | Approved scope and current fingerprints confirmed by inspection. Dan reported all four local phases and 212 tests passed. Full-suite ID comparison, setup and type details, test-time identity and applicable hosted evidence remain pending. | Pending. |
+| A | Interface inspection and passing D01–D06, D13 and D16 cover exact type, immutability, declaration order, partition and initial and terminal states. | Met. |
+| B | Scan inspection and passing D02–D07 and D14–D16 cover incomplete prerequisites, no cascading readiness, both diamond branches, isolation and the 128-step limit. | Met. |
+| C | Validation inspection and passing D07–D12, D15 and D16 cover exact errors and precedence, malformed and inconsistent progress, bounded IDs and diagnostic redaction. | Met. |
+| D | Import and call-site inspection and passing D03 and D13–D15 cover real parser interoperability, immutable inputs, independent calls and absence of operational effects. | Met. |
+| E | Approval and file scope verified. Dan reported passing local checks. The hosted job passed on matching files and retained all 196 baseline IDs alongside D01–D16. | Met. |
 
 ## 4. Deviations
 
@@ -57,10 +59,9 @@ None.
 
 ## 5. Remaining issues
 
-- Supply the full local check output or the omitted setup, type-check and full-suite ID sections, and confirm the runs correspond to the reviewed HEAD and Python blobs. Supply the applicable hosted Moonlight checks job and tested checkout SHA when available.
 - Planner review, Dan’s explicit acceptance and his separate authorization for both Module 02 record updates are pending.
 - No implementation defects or technical debt were identified in this review. Readiness remains a dependency decision for a trusted snapshot. Production execution and verification of completion provenance are outside this task.
 
 ## 6. Final status
 
-**BLOCKED**
+**COMPLETED**
