@@ -11,7 +11,7 @@ The runtime now gives a trusted caller one budget per execution. It reserves ste
 | Created | `docs/implementation/module-02/task-09/task_summary.md` | Record the understanding and plan Dan used to approve implementation. |
 | Created | `src/moonlight/runtime/execution_budget.py` | Define strict limits, immutable snapshots, admission checks, and cumulative reservations. |
 | Created | `tests/runtime/test_execution_budget.py` | Cover the budget and runtime boundaries in B01–B18. |
-| Created | `docs/implementation/module-02/task-09/task_completed_summary.md` | Record the implementation review and verification evidence. |
+| Created and updated | `docs/implementation/module-02/task-09/task_completed_summary.md` | Record the implementation review, local results, and hosted verification. |
 
 Existing files modified or deleted. None. The contract was already present at initialization.
 
@@ -35,7 +35,13 @@ Inspection confirmed the default monotonic clock binding, ordered validation and
 | `./scripts/check.sh`, followed by `echo $?` | Exit `0`. Summary of four passing phases. All 264 discovered tests ran and passed in 0.541 seconds, with zero failures, errors, skips, expected failures, unexpected successes, or discovery errors. The excerpt omits setup output, individual type diagnostics, and the full-suite test IDs. |
 | `uv run --no-sync python -m unittest -v tests.runtime.test_execution_budget`, followed by `echo $?` | Exit `0`. All 18 named tests B01–B18 passed in 0.037 seconds. The names match the reviewed module. The supplied output shows no warnings. |
 
-No Task 09 CI run was supplied. Task 08’s 246 passes are historical regression evidence. The Task 09 aggregate is consistent with 246 baseline tests plus 18 additions. The contract requires matching the individual baseline IDs, which the aggregate does not show.
+### Hosted CI evidence
+
+The initial report recorded a blocked status because the local excerpt omitted setup details, type diagnostics, and full-suite test IDs. Dan supplied the passing PR #7 job, which ran `./scripts/check.sh` at merge checkout `8487f29e6545402f95a7936c883d3aeeac8e0fb6`. Setup used uv 0.14.0, managed CPython 3.11.18, Ruff 0.17.8, and basedpyright 1.40.3. Setup and all four check phases passed with exit `0`. Basedpyright reported zero errors, warnings, and notes. All 264 discovered tests ran and passed in 0.452 seconds, with zero failures, errors, skips, expected failures, unexpected successes, or discovery errors. [PR #7 GitHub Actions job](https://github.com/danishshaikh06/Moonlight/actions/runs/52768474101/job/163326848653?pr=7)
+
+Both Python blobs at the tested merge checkout match the reviewed IDs above. GitHub’s comparison shows zero file differences between the tested merge checkout and Task 09 branch commit `8f1ebfbb23c2eabf0757b72ac5a3cee837500d06`. The local branch diff from the handoff base includes only the Task 09 contract, the two reports, and the two approved Python files. [GitHub commit comparison](https://github.com/danishshaikh06/Moonlight/compare/8f1ebfbb23c2eabf0757b72ac5a3cee837500d06...8487f29e6545402f95a7936c883d3aeeac8e0fb6)
+
+Comparing the fully qualified passing test IDs in the hosted logs confirmed that PR #7 retained all 246 distinct Task 08 baseline IDs and added exactly B01–B18 from the reviewed test module. This closes the local evidence gaps. [Task 08 baseline job](https://github.com/danishshaikh06/Moonlight/actions/runs/52762947473/job/163308068054?pr=6)
 
 ### Acceptance criteria
 
@@ -45,7 +51,7 @@ No Task 09 CI run was supplied. Task 08’s 246 passes are historical regression
 | B | Met. B04–B10, B14–B15, B17–B18 cover exact and exceeded caps, elapsed-time boundaries, deterministic precedence, permanent denial, and charges preserved across failures. |
 | C | Met. B11–B13 and B16–B18 cover canonical identity, streak boundaries, and repetition across model calls, revoked dispatch, and memory eviction. Inspection confirmed bounded identity retention. |
 | D | Met. B14–B18 verify the complete request count, no charge on build failure, withheld responder and dispatcher calls, fresh grants, and retained charges after admitted failures. |
-| E | Pending evidence. Scope, candidate identity, the focused passes, and the full-suite aggregate are verified. The full-suite IDs, setup details, and explicit type warning count are missing from the excerpt. |
+| E | Met. The branch diff matches the approved scope, both tested Python blobs match the reviewed candidate, and hosted CI verifies setup, all four check phases, zero type warnings, all 246 baseline IDs, and all 18 focused IDs. |
 
 ## 4. Deviations
 
@@ -53,8 +59,8 @@ None.
 
 ## 5. Remaining issues
 
-No implementation defects were reported or identified by inspection. The duration cap applies before admission. The trusted sequential caller owns request pairing and independent authorization. To close criterion E, obtain the full check output for the matching candidate, including setup, type diagnostics, and test IDs, then compare the IDs with the accepted Task 08 baseline. Include matching hosted evidence if Dan triggers CI. Planner review and Dan’s acceptance and documentation authorization are pending.
+No implementation defects were reported or identified by inspection. The duration cap applies before admission. The trusted sequential caller owns request pairing and independent authorization. Planner review, Dan’s acceptance, and authorization to update the module documents are pending.
 
 ## 6. Final status
 
-**BLOCKED**
+**COMPLETED**
