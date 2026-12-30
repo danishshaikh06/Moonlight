@@ -1,0 +1,8 @@
+[agents]
+enabled = true
+
+[agents.moonlight-planner]
+config_file = "agents/moonlight-planner.toml"
+
+[agents.moonlight-coder]
+config_file = "agents/moonlight-coder.toml"
