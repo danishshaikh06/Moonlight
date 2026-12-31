@@ -1,4 +1,4 @@
-# Module 02 capability target · PROPOSED
+# Module 02 capability target 
 
 **Target file** `docs/implementation/module-02/capability_target.md`  
 **Baseline** `main` at `6e43414414315ca9e223489c167ad2d5cd959c8d`, clean working tree. The target file is empty. Module 02 is locked at revision 1 with 12 tasks. Dan accepted Task 09, and its record reports 264 passing tests. Those results cover the components through Task 09. The multi-turn demonstration is still to be built. [Locked checklist](/home/danish/projects/Multi-Agent-System/moonlight/docs/implementation/module-02/checklist.md) · [Module 02 progress record](/home/danish/projects/Multi-Agent-System/moonlight/docs/implementation/module-02/checklist_completion_summary.md)
