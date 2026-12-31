@@ -104,4 +104,4 @@ The integration test under `tests/integration/` must invoke the demonstration an
 
 **Outside all 12 tasks:** implementing the authentication feature in an isolated workspace, running its software tests, obtaining independent review of the code, and delivering a diff for Dan to accept. The in-memory task records prove planning effects only. Durable recovery, live-provider behavior and production cost measurement also remain outside Module 02. The contribution to the first working version is a bounded worker that later engineering and verification workflows can call.
 
-**Pending decision.** Approve or revise this target, including Task 10 ownership of the two connections and checkpoint artifacts. The proposal retains the 12 task IDs and their order. No files were edited, no tests were run, and the locked checklist is unchanged.
+**Approved by Dan.** 
