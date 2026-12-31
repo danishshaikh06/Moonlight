@@ -145,7 +145,8 @@ async def checkpoint() -> dict[str, object]:
         verify_effect=verify_effect,
     )
     if (
-        result.completed_step_ids != tuple(expected)
+        result.status != "completed"
+        or result.completed_step_ids != tuple(expected)
         or records != list(expected.values())
         or model_calls != 4
         or handler_calls != 2
