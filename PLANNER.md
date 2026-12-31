@@ -26,6 +26,56 @@ Prefer the smallest change that delivers the required behavior. Avoid disconnect
 
 Dan gives Moonlight one small feature request. It plans the tasks, implements them in an isolated workspace, runs the tests, has the result independently reviewed and gives him the diff and evidence to accept or reject. At each module preview, state what the module adds toward this and what is still missing.
 
+### Final working system
+
+Moonlight turns Dan’s product request into a verified,
+reviewable software deliverable.
+
+- **Chief of Staff and departments (Modules 03–05).**
+  The Chief of Staff coordinates the request. Planning defines
+  requirements and acceptance criteria. Engineering implements
+  scoped work. Quality independently verifies it. Delivery
+  prepares the deliverable. Company Intelligence maintains
+  approved reusable knowledge.
+
+- **Agent execution (Modules 01–02).** Agents receive scoped
+  context, decompose assignments, evaluate dependencies, use
+  authorized tools, retain relevant memory and operate within
+  execution budgets.
+
+- **Orchestration and infrastructure (Modules 04, 06–07).**
+  Coordinate workflows, route model requests, persist execution
+  state and approval history, and recover interrupted work
+  without duplicating completed actions.
+
+- **Verification and safety (Modules 08, 10).** Execute work
+  in isolated environments, enforce permissions, protect
+  secrets and verify actual behavior against acceptance criteria.
+
+- **Observability and dashboard (Modules 09, 11).**
+  Dan can inspect progress, decisions, failures, approvals,
+  execution traces, costs and verification evidence.
+
+Sensitive operations pause for Dan’s approval. Failed verification
+returns actionable findings to the responsible worker for bounded
+rework and independent reverification. Unrecoverable failures,
+exhausted budgets or unresolved blockers stop execution and are
+reported to Dan. Dan retains final acceptance.
+
+**Final demonstration.** Dan requests a user authentication
+feature. Moonlight plans, implements and independently tests it,
+corrects a failed verification, resumes interrupted work without
+duplicate execution, and demonstrates that an unauthorized
+operation cannot proceed. Dan receives the working feature,
+diff, test results, review findings, execution history and cost
+through the dashboard, and can accept or reject the result.
+
+Each capability target in Section 4A must explain what it
+contributes toward this final system and what remains missing.
+
+This describes product direction. Sections 2, 3, 4 and 4A
+continue to govern authority, scope and progression.
+
 ## 2. Responsibilities and authority
 
 **Planner**
