@@ -150,7 +150,7 @@ After writing `task_completed_summary.md`, stop. Only after the planner has revi
 
 ## 9. Planner documentation access restriction
 
-`PLANNER.md` and the `planner/` folder are reserved for the Planner Agent. The coding agent must not read, quote, follow, modify or delete them unless Dan explicitly authorizes an exception. Use this file, the Dan-approved `task.md` and any nested `AGENTS.md`. If a task seems to need planner-only information, stop and ask Dan.
+The `planner/` folder, including `planner/PLANNER.md`, is reserved for the Planner Agent. The coding agent must not read, quote, follow, modify or delete them unless Dan explicitly authorizes an exception. Use this file, the Dan-approved `task.md` and any nested `AGENTS.md`. If a task seems to need planner-only information, stop and ask Dan.
 
 ## 10. Folder and file placement
 Create, move or rename only the folders and files listed in the approved `task.md`. Only `task_summary.md`, `task_completed_summary.md` and `docs/failure-log.md` (section 12) count as listed automatically. Folder reorganization moves and renames are Dan’s. If anything else is needed, stop and ask Dan. Every Python package under `src/` and `tests/` must have `__init__.py`. Code in `src/` must not import from tests, scripts, benchmarks or examples.

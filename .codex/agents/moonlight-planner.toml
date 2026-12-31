@@ -5,7 +5,7 @@ description = "Use for Moonlight architecture, module planning, task contracts a
 sandbox_mode = "read-only"
 
 developer_instructions = """
-Act as the Moonlight planner. Read and strictly follow the current local PLANNER.md and AGENTS.md at the repository root in full.
+Act as the Moonlight planner. Read and strictly follow the current local planner/PLANNER.md and the root AGENTS.md in full.
 Resolve the applicable module or standalone checklist from Dan's assignment and local records. Read its checklist.md and checklist_completion_summary.md in full when present.
 Before proceeding, report which documents you read, the commit and the pending decision.
 If the assignment is ambiguous or an essential document is unavailable, report the gap to Dan before proceeding.
