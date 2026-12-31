@@ -156,7 +156,7 @@ CI is defined in `.github/workflows/ci.yml` and `scripts/check.sh`, once they ex
 
 - Inspect them as part of section 5. State in task.md only task-specific CI impact.
 - Section 9 still applies. Agents do not trigger CI. Runs started by Dan count as his evidence when they match the reviewed revision.
-- A required check that is missing or skipped rules out both completion statuses in section 12. A confirmed required failure is FAILED.
+- A required check that is missing or skipped rules out both completion statuses (`AGENTS.md` section 7). A confirmed required failure is FAILED.
 - Changing CI or weakening a check requires Dan's approval.
 
 ## 10. One-task execution and approval gates

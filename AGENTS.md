@@ -65,7 +65,7 @@ If Dan corrects the summary, revise only that summary and stop again. If scope, 
 ### Before implementation
 
 1. Read this file, the complete approved task, applicable directory instructions and relevant prior decisions. Inspect the actual source, tests, configuration and dependencies.
-2. Inspect the current working tree with read-only commands such as `git status --short`, `git diff` and `git diff --cached`, excluding planner files from diffs and searches (`-- . ':(exclude)PLANNER.md' ':(exclude)planner'`). Identify pre-existing changes and protect them. Report material discrepancies between the contract and checkout.
+2. Inspect the current working tree with read-only commands such as `git status --short`, `git diff` and `git diff --cached`, excluding planner files from diffs and searches (`-- . ':(exclude)planner'`). Identify pre-existing changes and protect them. Report material discrepancies between the contract and checkout.
 3. Create the short understanding report below. Before approval, do not install dependencies, regenerate locks, scaffold files, format code, run migrations, write tests or edit any other file.
 
 ### Understanding report template
@@ -150,7 +150,7 @@ After writing `task_completed_summary.md`, stop. Only after the planner has revi
 
 ## 9. Planner documentation access restriction
 
-The `planner/` folder, including `planner/PLANNER.md`, is reserved for the Planner Agent. The coding agent must not read, quote, follow, modify or delete them unless Dan explicitly authorizes an exception. Use this file, the Dan-approved `task.md` and any nested `AGENTS.md`. If a task seems to need planner-only information, stop and ask Dan.
+The `planner/` folder, including `planner/PLANNER.md`, is reserved for the Planner Agent. The coding agent must not read, quote, follow, modify or delete anything in it unless Dan explicitly authorizes an exception. Use this file, the Dan-approved `task.md` and any nested `AGENTS.md`. If a task seems to need planner-only information, stop and ask Dan.
 
 ## 10. Folder and file placement
 Create, move or rename only the folders and files listed in the approved `task.md`. Only `task_summary.md`, `task_completed_summary.md` and `docs/failure-log.md` (section 12) count as listed automatically. Folder reorganization moves and renames are Dan’s. If anything else is needed, stop and ask Dan. Every Python package under `src/` and `tests/` must have `__init__.py`. Code in `src/` must not import from tests, scripts, benchmarks or examples.
