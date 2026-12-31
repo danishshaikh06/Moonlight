@@ -66,7 +66,7 @@ Prepare exactly one standalone Markdown file named `task.md` for the requested a
 12. **Dependencies and integration requirements** — Existing components, verified versions, setup, packages, configuration, database changes, migrations, rollback and external services when applicable.
 13. **Error handling requirements** — Failure conditions, precedence, propagation or mapping, cancellation, recovery, retry limits, idempotency and safe diagnostics.
 14. **Security requirements** — Input sources, authorization, permissions, isolation, secrets, disclosure, approval policies and prohibited actions.
-15. **Testing instructions** — Task-specific test matrix, commands and evidence requirements from section 9. Coding agent writes tests. Dan executes them.
+15. **Testing instructions** — Task-specific test matrix, commands and evidence requirements from section 9 and the test case requirements below. Coding agent writes tests. Dan executes them.
 16. **Expected results and gains** — Exact behavior after completion, capability gained, problem resolved, benefit to downstream modules and remaining limitations.
 17. **Acceptance criteria** — Objective pass or fail conditions with IDs mapped to tests or inspection evidence.
 18. **Completion checklist** — Reviewable checkboxes covering scope, approvals, implementation, verification, documentation and final stop.
@@ -85,7 +85,7 @@ Every generated `task.md` must specify the following paths, ownership, sequence 
 5. If required reports or approval evidence are unavailable or inconsistent, identify the specific gaps and ask Dan for clarification before recording the affected outcomes. Never assume missing information.
 6. The Coding Agent must update both module-level documents to reflect the verified task outcomes, completion status and approval history accurately. Never infer acceptance from a completion report or mark unverified work as completed.
 7. Preserve existing records and historical information in both documents. Do not overwrite previous decisions or invent missing approvals.
-8. Every task.md MUST be usable without this prompt. Never refer the coding agent to PLANNER.md or its section numbers. State the requirement in the contract or cite AGENTS.md.
+8. Every task.md MUST be usable without this prompt. Never refer the coding agent to any file in `planner/` or its section numbers. State the requirement in the contract or cite AGENTS.md.
 
 ### Test case requirements
 
