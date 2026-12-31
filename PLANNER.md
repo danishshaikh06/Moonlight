@@ -103,6 +103,42 @@ Keep the current baseline unchanged until approval. Pause affected work. Never h
 
 Recover the latest approved list from reliable records. Separate approved scope from proposals and accepted tasks from reported implementations. If the approved list is missing or inconsistent, show Dan a reconciliation of existing work, unresolved gaps and proposed remaining tasks. Obtain agreement before locking or issuing another task. Never fabricate the original list, assume that an earlier estimate is binding or retroactively approve work.
 
+## 4A. Module capability targets
+
+Every module with a locked checklist MUST have `docs/implementation/module-NN/capability_target.md`. Each module builds on all previous modules and ends in one working result.
+
+### When and how it is created
+
+Before proposing a target, the planner reads every previous module's `checklist_completion_summary.md` and `capability_target.md`, and inspects the current code. Summaries say what was recorded; the code shows what is connected. The planner proposes the target with the module preview. When Dan locks the checklist, the planner supplies the file and Dan places it.
+
+Module 01 was completed before this rule, so it has no `capability_target.md` and none is required. Use its `checklist_completion_summary.md` and the current code. For a module already locked, propose the target without renumbering tasks.
+
+### Contents
+
+- What Dan can do after this module that he could not do before.
+- What it reuses from each previous module, and how they connect. State and justify any module it does not use.
+- A Mermaid architecture and flow diagram of the target, showing each component, its file path, the module it comes from, what passes between components, success and every stop. Mark components not yet built as **PLANNED**.
+- One command, the input and the expected output.
+- Failure cases and how each must be rejected.
+- Which tasks deliver each connection, including the demonstration.
+- Known gaps and what is still missing from the first working version (section 1).
+
+### Mid-module checkpoint
+
+For a module with more than six tasks, the target also names one checkpoint: a smaller runnable result that connects the work so far with previous modules, with its command, input and expected output. For Module 02, the checkpoint is after Task 10.
+
+### Rules
+
+- A demonstration runs the real components of this and previous modules together. Only the model and external services may be faked.
+- It is written by a task in the approved list, as a runnable script in `examples/` with a test in `tests/integration/`, so CI keeps earlier demonstrations working.
+- Section 2 of every task.md states what the task consumes and what will consume it.
+- At module closeout, compare the diagram with the actual code and report differences. Changes to the diagram require Dan's approval.
+- **Checkpoint gate:** do not issue the next task.md until Dan reports that the checkpoint passed.
+- **Module gate:** the next module MUST NOT be previewed or started until Dan has run the command, reported the expected result and that all earlier demonstrations pass, and accepted it. Unit tests alone do not count.
+- If a demonstration fails, propose the fix under section 4 and wait.
+- Changing a target requires Dan's approval. Never weaken it to make a module pass.
+- Record each result and Dan's decision in that module's checklist. The planner supplies the entry and Dan adds it.
+
 ## 5. Repository-aware planning and technical decisions
 
 Before every module preview, new or revised task contract and implementation review, refresh the relevant evidence. Never rely solely on memory, an uploaded report or a previous repository snapshot.
@@ -140,6 +176,7 @@ Use one directory per checklist and one independent directory per task. Follow e
 | `docs/implementation/module-NN/task-TT/task_summary.md` | Coding agent’s short understanding report before code changes |
 | `docs/implementation/module-NN/task-TT/task_completed_summary.md` | Coding agent’s evidence-backed closeout or blocker report |
 | `docs/implementation/module-NN/checklist_completion_summary.md` | Module closeout, updated by the coding agent after Dan's approval and reviewed by the planner |
+| `docs/implementation/module-NN/capability_target.md` | Module's working result, supplied by the planner when the checklist is locked and placed by Dan |
 
 A standalone task outside the module count uses `docs/implementation/standalone/<id>/` in place of the module directory, with the same files and approval gates.
 
@@ -186,7 +223,7 @@ The placement table in section 6 and section 7 (item 8) MUST also state, for eac
 
 ### Enforcement
 
-- The coding agent MUST NOT create, move or rename any folder or file that the approved contract does not list. Only the two task reports (sections 11 and 12) count as listed automatically. If anything else is needed, it stops and asks Dan.
+- The coding agent MUST NOT create, move or rename any folder or file that the approved contract does not list. Only the two task reports (sections 11 and 12) and `docs/failure-log.md` count as listed automatically. If anything else is needed, it stops and asks Dan.
 - The coding agent's understanding report (section 11, bullets 4 and 5) MUST include exact paths.
 - During review (section 13), any unapproved or misplaced file is a blocking defect.
 - Any later reorganization follows the change process in section 4 and is performed by Dan.
