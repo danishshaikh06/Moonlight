@@ -52,7 +52,7 @@ Module 01 was completed before this rule, so it has no `capability_target.md` an
 - One command, the input and the expected output.
 - Failure cases and how each must be rejected.
 - Which tasks deliver each connection, including the demonstration.
-- Known gaps and what is still missing from the first working version (section 1).
+- Known gaps and what is still missing from the first working version (`planner/PLANNER.md` section 1).
 
 ### Mid-module checkpoint
 

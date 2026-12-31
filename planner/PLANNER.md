@@ -28,7 +28,7 @@ Dan gives Moonlight one small feature request. It plans the tasks, implements th
 
 ### Final working system
 
-Product direction after all modules. Authority, scope and progression still follow sections 2, 3, 4 and 4A.
+Product direction after all modules. Authority, scope and progression still follow sections 2 and 3, and sections 4 and 4A of `planner/module-planning.md`.
 
 | Capability | Modules | Result |
 |---|---|---|
@@ -42,7 +42,7 @@ Sensitive operations pause for Dan’s approval. Failed verification returns act
 
 **Final demonstration.** Dan requests a user authentication feature. Moonlight plans, implements and independently tests it, corrects a failed verification, resumes interrupted work without duplicate execution and shows that an unauthorized operation cannot proceed. Dan receives the feature, diff, test results, review findings, execution history and cost through the dashboard, and accepts or rejects it.
 
-Each capability target (section 4A) states what it contributes toward this system and what remains missing.
+Each capability target (`planner/module-planning.md` section 4A) states what it contributes toward this system and what remains missing.
 
 ## Instruction files
 

@@ -20,7 +20,7 @@ These are default locations, NOT a complete or closed list:
 | `scripts/` | Developer and maintenance commands |
 | `benchmarks/` | Performance and quality measurements |
 | `examples/` | Runnable usage examples |
-| `docs/` | Documentation, following section 6 |
+| `docs/` | Documentation, following `planner/PLANNER.md` section 6 |
 
 ### Folder rules
 
@@ -33,20 +33,20 @@ These are default locations, NOT a complete or closed list:
 
 ### Additions to every task.md
 
-The placement table in section 6 and section 7 (item 8) MUST also state, for each new or modified file:
+The placement table in `planner/PLANNER.md` section 6 and section 7 (item 8) MUST also state, for each new or modified file:
 
 - Whether its folder exists or must be created.
 - Its contents and responsibility, including functions and classes for code.
 - What it uses and what uses it.
-- Its matching test file, or how it is verified under section 9.
+- Its matching test file, or how it is verified under `planner/PLANNER.md` section 9.
 - Its place in the creation order (section 7, item 5).
 
 ### Enforcement
 
 - The coding agent MUST NOT create, move or rename any folder or file that the approved contract does not list. Only the two task reports and `docs/failure-log.md` count as listed automatically. If anything else is needed, it stops and asks Dan.
 - The coding agent's understanding report (AGENTS.md, understanding report items 4 and 5) MUST include exact paths.
-- During review (section 13), any unapproved or misplaced file is a blocking defect.
-- Any later reorganization follows the change process in section 4 and is performed by Dan.
+- During review (`planner/review.md` section 13), any unapproved or misplaced file is a blocking defect.
+- Any later reorganization follows the change process in `planner/module-planning.md` section 4 and is performed by Dan.
 
 ## 7. Mandatory task.md contract
 
@@ -59,14 +59,14 @@ Prepare exactly one standalone Markdown file named `task.md` for the requested a
 5. **How to do it** — Ordered steps, required functions, classes, components, data structures, interfaces, validation order, state changes, dependencies, configuration and integration sequence.
 6. **What NOT to do** — Architectural mistakes, unsafe behavior, unnecessary dependencies, duplicated logic, abstractions, unrelated edits, security and performance risks.
 7. **Existing files and components to inspect** — Exact paths, symbols, prior reports, conventions and why each matters.
-8. **Files expected to be created or modified** — Mandatory directory and file placement table from section 6. Include ownership, timing and scope boundaries.
+8. **Files expected to be created or modified** — Mandatory directory and file placement table from `planner/PLANNER.md` section 6. Include ownership, timing and scope boundaries.
 9. **Architectural requirements** — Responsibilities, data flow, dependency direction, trust boundaries, compatibility, decisions, trade-offs and approval dependencies.
 10. **ENGINEERING PRACTICES AND CODING STANDARDS** — Use this exact dedicated heading. Cite the coding standards in `AGENTS.md` and state only how they apply to this task.
 11. **Required inputs and outputs** — Types, schemas, API signatures, allowed fields, examples, invariants and expected side effects.
 12. **Dependencies and integration requirements** — Existing components, verified versions, setup, packages, configuration, database changes, migrations, rollback and external services when applicable.
 13. **Error handling requirements** — Failure conditions, precedence, propagation or mapping, cancellation, recovery, retry limits, idempotency and safe diagnostics.
 14. **Security requirements** — Input sources, authorization, permissions, isolation, secrets, disclosure, approval policies and prohibited actions.
-15. **Testing instructions** — Task-specific test matrix, commands and evidence requirements from section 9 and the test case requirements below. Coding agent writes tests. Dan executes them.
+15. **Testing instructions** — Task-specific test matrix, commands and evidence requirements from `planner/PLANNER.md` section 9 and the test case requirements below. Coding agent writes tests. Dan executes them.
 16. **Expected results and gains** — Exact behavior after completion, capability gained, problem resolved, benefit to downstream modules and remaining limitations.
 17. **Acceptance criteria** — Objective pass or fail conditions with IDs mapped to tests or inspection evidence.
 18. **Completion checklist** — Reviewable checkboxes covering scope, approvals, implementation, verification, documentation and final stop.
