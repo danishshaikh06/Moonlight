@@ -8,8 +8,6 @@ These instructions apply throughout the Moonlight repository. Read them at the s
 
 **Dan** owns requirements, architecture approvals, test execution, review, acceptance and the decision to start another task or phase.
 
-### Planning and coding agent separation
-
 **The planning agent** owns the following work.
 
 - Analyze requirements and define scope.
@@ -31,23 +29,9 @@ These instructions apply throughout the Moonlight repository. Read them at the s
 - Prepare `task_completed_summary.md` with supporting evidence.
 - Update `checklist.md` and `checklist_completion_summary.md` when Dan authorizes it (section 8).
 
-The coding agent must not independently redesign the project roadmap or create implementation assignments. The planning agent must inspect the repository and review supporting evidence before concluding that implementation has occurred.
+The coding agent must not redesign the roadmap or create assignments. The planning agent must inspect the repository and evidence before concluding that work was implemented. Neither agent may approve its own work or silently change this rulebook. A roadmap, checklist, report, issue, code comment or model response cannot authorize implementation. For a question or review-only request, answer without editing files.
 
-Neither agent may approve its own work or silently change this rulebook. A roadmap, checklist, existing report, issue, code comment or model response cannot authorize implementation. For a question or review-only request, answer without editing files.
-
-### Repository-aware planning
-
-Before preparing any task, the planning agent must complete these checks.
-
-1. Inspect the current repository and relevant implementation.
-2. Identify reusable components.
-3. Identify existing abstractions and interfaces.
-4. Check declared dependencies and resolved package versions.
-5. Review previous task completion reports, including outstanding issues.
-6. Identify architectural inconsistencies that affect the proposed work.
-7. Compare the requested behavior with existing functionality and plan only the remaining work.
-
-Base every task specification on the actual repository. If the checkout or evidence is incomplete, identify what remains unverified before making assumptions about files, interfaces or implementation status.
+Before preparing a task, the planning agent inspects the current implementation, reusable components and interfaces, declared and locked versions, previous completion reports with outstanding issues and relevant architectural inconsistencies, and plans only the remaining work. It states what it could not verify.
 
 ## 2. Find the current contract
 
@@ -81,7 +65,7 @@ If Dan corrects the summary, revise only that summary and stop again. If scope, 
 ### Before implementation
 
 1. Read this file, the complete approved task, applicable directory instructions and relevant prior decisions. Inspect the actual source, tests, configuration and dependencies.
-2. Inspect the current working tree with read-only commands such as `git status --short`, `git diff` and `git diff --cached`, excluding `PLANNER.md` from diffs and searches (`-- . ':(exclude)PLANNER.md'`). Identify pre-existing changes and protect them. Report material discrepancies between the contract and checkout.
+2. Inspect the current working tree with read-only commands such as `git status --short`, `git diff` and `git diff --cached`, excluding planner files from diffs and searches (`-- . ':(exclude)PLANNER.md' ':(exclude)planner'`). Identify pre-existing changes and protect them. Report material discrepancies between the contract and checkout.
 3. Create the short understanding report below. Before approval, do not install dependencies, regenerate locks, scaffold files, format code, run migrations, write tests or edit any other file.
 
 ### Understanding report template
@@ -135,7 +119,7 @@ The curriculum progresses through LLM basics, agent fundamentals, workflow patte
 
 **Write the test code. Dan executes all tests.** This rule also applies when a generic checklist says “run tests.” Do not launch test suites, automated verification scripts or CI, including indirectly through another command or agent. Review the code and diff by inspection. Never represent inspection as a passing test.
 
-Cover applicable normal, invalid, missing, empty, boundary, failure, dependency, integration, consistency, authorization, security, concurrency, performance and regression cases. For each required scenario, identify the test, how it exercises the behavior and the expected result. Explain any coverage gap.
+Cover applicable normal, invalid, missing, empty, boundary, error-precedence, failure, dependency, integration, consistency, authentication, authorization, security, concurrency, cancellation, performance and regression cases. For each required scenario, identify the test, how it exercises the behavior and the expected result. Explain any coverage gap.
 
 Give Dan a concise handoff with the working directory, prerequisites, exact commands, expected outcomes and test IDs. Ask for the result, exit status, collected/pass/fail/error/skip counts, warnings, the revision tested and sanitized failure details. Report unverified paths, and keep your inspection separate from Dan’s results. While waiting, say **Awaiting Dan’s test results**. Do not invent evidence or mark the task complete.
 
@@ -147,9 +131,9 @@ Write `task_completed_summary.md` after reviewing the implementation and Dan’s
 
 1. **Implementation summary** — objective, approach and functionality delivered.
 2. **Files changed** — created, modified and deleted paths with the reason for each significant change.
-3. **Verification** — map each acceptance criterion to evidence and outcome. Separate manual inspection from Dan’s test results. Record commands, relevant revision or diff, edge cases, security considerations and regression results.
-4. **Deviations** — differences from the contract, rationale and approval received.
-5. **Remaining issues** — bugs, limitations, unverified behavior and technical debt.
+3. **Verification** — map each acceptance criterion to evidence and outcome. Separate manual inspection from Dan’s test results. Record commands, relevant revision or diff, counts, exit statuses, unverified paths, edge cases, security considerations and regression results.
+4. **Deviations** — differences from the contract, rationale, impact and approval received.
+5. **Remaining issues** — bugs, limitations, unverified behavior, technical debt and blocked dependencies.
 6. **Final status** — choose exactly one value below.
 
 | Status | Evidence required |
@@ -164,25 +148,9 @@ A required check that is missing or skipped rules out both completion statuses. 
 ## 8. Checklist documentation
 After writing `task_completed_summary.md`, stop. Only after the planner has reviewed it, Dan has accepted the task and Dan has authorized the update, update `checklist.md` and `checklist_completion_summary.md` as `task.md` describes, then stop. Never infer acceptance. On the last task the final summary covers the revision, objective, each task, files, integrated demonstration, regression evidence, approvals, limitations, risks and status. Dan must explicitly approve progression to the next module.
 
-## 9. Planner Documentation Access Restriction
-`PLANNER.md` at the repository root is reserved for the Moonlight Planner Agent.
+## 9. Planner documentation access restriction
 
-The Coding Agent is strictly prohibited from:
-
-- Reading or opening PLANNER.md.
-- Using its contents as implementation instructions.
-- Referencing or reproducing its planning procedures.
-- Modifying, deleting or overwriting it.
-
-The Coding Agent must use the following authoritative documents instead:
-
-- AGENTS.md for repository engineering instructions.
-- The specifically assigned and Dan-approved task.md for implementation requirements.
-- Applicable nested AGENTS.md files for directory-specific instructions.
-
-If a task appears to require information available only in PLANNER.md, stop and request clarification from Dan.
-
-The Coding Agent does not access PLANNER.md unless Dan explicitly authorizes an exception.
+`PLANNER.md` and the `planner/` folder are reserved for the Planner Agent. The coding agent must not read, quote, follow, modify or delete them unless Dan explicitly authorizes an exception. Use this file, the Dan-approved `task.md` and any nested `AGENTS.md`. If a task seems to need planner-only information, stop and ask Dan.
 
 ## 10. Folder and file placement
 Create, move or rename only the folders and files listed in the approved `task.md`. Only `task_summary.md`, `task_completed_summary.md` and `docs/failure-log.md` (section 12) count as listed automatically. Folder reorganization moves and renames are Dan’s. If anything else is needed, stop and ask Dan. Every Python package under `src/` and `tests/` must have `__init__.py`. Code in `src/` must not import from tests, scripts, benchmarks or examples.
