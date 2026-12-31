@@ -179,6 +179,7 @@ class AgentLoopTests(unittest.IsolatedAsyncioTestCase):
         run = _Run()
         result = await run.run()
 
+        self.assertEqual(result.status, "completed")
         self.assertEqual(result.answer, "Two tasks created.")
         self.assertEqual(result.completed_step_ids, run.ids)
         self.assertEqual(run.counted, run.requests)
@@ -221,16 +222,16 @@ class AgentLoopTests(unittest.IsolatedAsyncioTestCase):
         for invalid in (_plan("requirements", "verification", cyclic=True), _FINAL):
             with self.subTest(response=invalid):
                 run = _Run(responses=(invalid,))
-                with self.assertRaisesRegex(ValueError, "^Invalid execution plan$"):
-                    await run.run()
+                result = await run.run()
+                self.assertEqual((result.status, result.reason), ("failed", "invalid_plan"))
                 self.assertEqual(run.events, ["read", "count", "respond"])
 
     async def test_l10_03_withholds_calls_when_build_overflows(self) -> None:
         for counts, model_calls in (((81,), 0), ((80, 81), 1)):
             with self.subTest(model_calls=model_calls):
                 run = _Run(counts=counts)
-                with self.assertRaisesRegex(ValueError, "^Context window exceeded$"):
-                    await run.run()
+                result = await run.run()
+                self.assertEqual((result.status, result.reason), ("failed", "request_failed"))
                 self.assertEqual(
                     run.events, ["read", "count", "respond"] * model_calls + ["read", "count"]
                 )
@@ -239,6 +240,7 @@ class AgentLoopTests(unittest.IsolatedAsyncioTestCase):
     async def test_l10_04_charges_exact_counts_and_withholds_denied_calls(self) -> None:
         run = _Run()
         result = await run.run()
+        self.assertEqual(result.status, "completed")
         self.assertEqual(
             result.budget,
             BudgetSnapshot(
@@ -248,8 +250,11 @@ class AgentLoopTests(unittest.IsolatedAsyncioTestCase):
         for max_steps, phase, model_calls, handler_calls in ((2, "Tool", 2, 0), (5, "Model", 3, 2)):
             with self.subTest(max_steps=max_steps):
                 run = _Run()
-                with self.assertRaisesRegex(RuntimeError, f"^{phase} admission denied: steps$"):
-                    await run.run(limits=replace(_LIMITS, max_steps=max_steps))
+                result = await run.run(limits=replace(_LIMITS, max_steps=max_steps))
+                self.assertEqual(
+                    (result.status, result.reason), ("budget_exhausted", "budget_denied")
+                )
+                self.assertEqual(result.budget.stop_reason, "steps")
                 self.assertEqual(len(run.requests), model_calls)
                 self.assertEqual(len(run.handler_args), handler_calls)
                 self.assertEqual(len(run.verified_attempts), handler_calls)
@@ -278,8 +283,9 @@ class AgentLoopTests(unittest.IsolatedAsyncioTestCase):
                             run.grants = frozenset()
 
                 run.respond_hook = change_access
-                with self.assertRaisesRegex(RuntimeError, "^Tool call failed: TOOL_UNAVAILABLE$"):
-                    await run.run()
+                result = await run.run()
+                self.assertEqual((result.status, result.reason), ("failed", "tool_error"))
+                self.assertEqual(result.tool_error_code, "TOOL_UNAVAILABLE")
                 expected = ["read", "count", "respond"] * 2
                 self.assertEqual(run.events, expected if hidden else [*expected, "read"])
                 self.assertEqual(
@@ -289,23 +295,23 @@ class AgentLoopTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_l10_06_stops_on_invalid_or_out_of_phase_decisions(self) -> None:
         variants = (
-            (1, "{", ValueError, "Invalid agent decision"),
-            (1, _FINAL, RuntimeError, "Final decision before all steps were verified"),
+            (1, "{", "failed", "invalid_decision"),
+            (1, _FINAL, "failed", "premature_final"),
             (
                 1,
                 '{"kind":"blocked","reason":"private reason"}',
-                RuntimeError,
-                "Model reported blocked work",
+                "blocked",
+                "model_blocked",
             ),
-            (3, _RESPONSES[1], RuntimeError, "Tool proposal after all steps were verified"),
+            (3, _RESPONSES[1], "failed", "unexpected_tool"),
         )
-        for index, proposal, error, message in variants:
-            with self.subTest(message=message):
+        for index, proposal, status, reason in variants:
+            with self.subTest(reason=reason):
                 responses = list(_RESPONSES)
                 responses[index] = proposal
                 run = _Run(responses=responses)
-                with self.assertRaisesRegex(error, f"^{message}$"):
-                    await run.run()
+                result = await run.run()
+                self.assertEqual((result.status, result.reason), (status, reason))
                 self.assertEqual(len(run.requests), index + 1)
                 self.assertEqual(len(run.handler_args), index - 1)
                 self.assertEqual(len(run.verified_attempts), index - 1)
@@ -325,8 +331,9 @@ class AgentLoopTests(unittest.IsolatedAsyncioTestCase):
                         raise RuntimeError(_PRIVATE_VALUE)
 
                     run.write_hook = write_then_fail
-                with self.assertRaisesRegex(RuntimeError, f"^Tool call failed: {code}$"):
-                    await run.run()
+                result = await run.run()
+                self.assertEqual((result.status, result.reason), ("failed", "tool_error"))
+                self.assertEqual(result.tool_error_code, code)
                 self.assertEqual(len(run.requests), 2)
                 self.assertEqual(len(run.counted), 2)
                 expected = [_REQUIREMENTS] if code == "TOOL_FAILED" else []
@@ -353,15 +360,15 @@ class AgentLoopTests(unittest.IsolatedAsyncioTestCase):
 
                 if variant == "invalid-verdict":
                     run.verify_hook = invalid_verdict
-                    error, message = TypeError, "Effect verifier must return bool"
+                    reason = "verifier_failed"
                 elif variant == "verifier-error":
                     run.verify_hook = fail_verifier
-                    error, message = LookupError, "Verifier failed"
+                    reason = "verifier_failed"
                 else:
                     run.write_hook = write
-                    error, message = RuntimeError, "Tool effect was not verified"
-                with self.assertRaisesRegex(error, f"^{message}$"):
-                    await run.run()
+                    reason = "effect_unverified"
+                result = await run.run()
+                self.assertEqual((result.status, result.reason), ("failed", reason))
                 self.assertEqual(len(run.requests), 2)
                 self.assertEqual(len(run.counted), 2)
                 self.assertEqual(run.handler_args, [_REQUIREMENTS])
@@ -434,6 +441,7 @@ class AgentLoopTests(unittest.IsolatedAsyncioTestCase):
             asyncio.gather(first.run(knowledge=first_store), second.run(knowledge=second_store)),
             timeout=5,
         )
+        self.assertEqual([result.status for result in results], ["completed", "completed"])
         self.assertEqual([result.completed_step_ids for result in results], [first.ids, second.ids])
         for run, other in ((first, second), (second, first)):
             for request in run.requests:
@@ -452,6 +460,6 @@ class AgentLoopTests(unittest.IsolatedAsyncioTestCase):
             self.assertNotIn("Project knowledge: First approved fact", request["task"]["facts"])
 
         mismatched = _Run(scope="mismatched")
-        with self.assertRaisesRegex(PermissionError, "^Knowledge scope mismatch$"):
-            await mismatched.run(knowledge=second_store)
+        result = await mismatched.run(knowledge=second_store)
+        self.assertEqual((result.status, result.reason), ("failed", "request_failed"))
         self.assertEqual(mismatched.events, ["read", "count", "respond"])

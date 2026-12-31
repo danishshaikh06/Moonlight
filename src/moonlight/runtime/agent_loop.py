@@ -1,5 +1,8 @@
+import asyncio
+import time
 from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass, replace
+from typing import Literal
 
 from moonlight.protocol.agent_decision import (
     BlockedDecision,
@@ -14,6 +17,7 @@ from moonlight.runtime.execution_context import AgentExecutionContext
 from moonlight.runtime.long_term_memory import LongTermMemory
 from moonlight.runtime.short_term_memory import ShortTermMemory
 from moonlight.tools.tool_dispatcher import (
+    ToolErrorCode,
     ToolHandler,
     ToolSuccess,
     dispatch_tool_result,
@@ -29,12 +33,44 @@ _FINAL_INSTRUCTION = (
     'or {"kind":"blocked","reason":"..."} as JSON.'
 )
 
+AgentLoopStatus = Literal["completed", "blocked", "cancelled", "failed", "budget_exhausted"]
+AgentLoopReason = Literal[
+    "final_answer",
+    "model_blocked",
+    "no_ready_step",
+    "invalid_plan",
+    "invalid_decision",
+    "premature_final",
+    "unexpected_tool",
+    "request_failed",
+    "model_failed",
+    "budget_denied",
+    "tool_error",
+    "effect_unverified",
+    "verifier_failed",
+    "dependency_failed",
+    "cancelled",
+]
+
 
 @dataclass(frozen=True, kw_only=True)
 class AgentLoopResult:
-    answer: str
+    """Terminal evidence for an initialized run, with untrusted final answer text."""
+
+    status: AgentLoopStatus
+    reason: AgentLoopReason
+    answer: str | None
     completed_step_ids: tuple[str, ...]
     budget: BudgetSnapshot
+    tool_error_code: ToolErrorCode | None
+
+
+class AgentLoopCancelled(asyncio.CancelledError):
+    """Cancellation carrying evidence for a caller at the immediate loop boundary."""
+
+    def __init__(self, result: AgentLoopResult) -> None:
+        super().__init__("Agent loop cancelled")
+        self.result: AgentLoopResult = result
 
 
 async def run_agent_loop(
@@ -46,97 +82,155 @@ async def run_agent_loop(
     respond: Callable[[ModelRequest], Awaitable[str]],
     verify_effect: Callable[[AgentExecutionContext, PlanStep, ToolDecision, ToolSuccess], bool],
     long_term_memory: LongTermMemory | None = None,
+    clock_ns: Callable[[], int] = time.monotonic_ns,
 ) -> AgentLoopResult:
-    """Run one plan with sequential admissions and application-verified effects."""
-    budget = ExecutionBudget(execution=execution, limits=limits)
+    """Run one plan with sequential admissions and application-verified effects.
+
+    Duration is checked at admission. Cancellation delivered after budget setup
+    propagates as AgentLoopCancelled, with evidence at the immediate loop boundary.
+    """
+    budget = ExecutionBudget(execution=execution, limits=limits, clock_ns=clock_ns)
+    completed_step_ids: tuple[str, ...] = ()
     input_tokens = 0
+
+    def result(
+        status: AgentLoopStatus,
+        reason: AgentLoopReason,
+        *,
+        answer: str | None = None,
+        tool_error_code: ToolErrorCode | None = None,
+    ) -> AgentLoopResult:
+        return AgentLoopResult(
+            status=status,
+            reason=reason,
+            answer=answer,
+            completed_step_ids=completed_step_ids,
+            budget=budget.snapshot,
+            tool_error_code=tool_error_code,
+        )
 
     def capture_count(request: ModelRequest) -> int:
         nonlocal input_tokens
         input_tokens = count_tokens(request)
         return input_tokens
 
-    async def ask_model(request: ModelRequest) -> tuple[str, frozenset[str]]:
+    async def ask_model(
+        build_request: Callable[[], ModelRequest],
+    ) -> tuple[str, frozenset[str]] | AgentLoopResult:
+        try:
+            request = build_request()
+        except Exception:
+            return result("failed", "request_failed")
         # The responder can mutate its request, so retain the original offer locally.
         advertised_names = frozenset(tool["name"] for tool in request["tools"])
         denial = budget.admit_model(input_tokens=input_tokens)
         if denial is not None:
-            raise RuntimeError(f"Model admission denied: {denial}")
-        return await respond(request), advertised_names
+            return result("budget_exhausted", "budget_denied")
+        try:
+            return await respond(request), advertised_names
+        except Exception:
+            return result("failed", "model_failed")
 
-    planning_context = replace(
-        execution.context, facts=(*execution.context.facts, _PLAN_INSTRUCTION)
-    )
-    planning_request = build_model_request(
-        planning_context,
-        granted_permissions=execution.get_grants(),
-        context_window_tokens=execution.context_window_tokens,
-        reserved_output_tokens=execution.reserved_output_tokens,
-        count_tokens=capture_count,
-    )
-    response, _ = await ask_model(planning_request)
-    plan = parse_execution_plan(response)
-    memory = ShortTermMemory(execution=execution, plan=plan)
-    steps_by_id = {step.step_id: step for step in plan.steps}
-
-    while len(memory.progress.completed_step_ids) < len(plan.steps):
-        ready = memory.progress.ready_step_ids
-        if not ready:
-            raise RuntimeError("Plan has incomplete steps and no ready work")
-        step = steps_by_id[ready[0]]
-        request = memory.build_request(
+    def build_planning_request() -> ModelRequest:
+        planning_context = replace(
+            execution.context, facts=(*execution.context.facts, _PLAN_INSTRUCTION)
+        )
+        return build_model_request(
+            planning_context,
+            granted_permissions=execution.get_grants(),
+            context_window_tokens=execution.context_window_tokens,
+            reserved_output_tokens=execution.reserved_output_tokens,
             count_tokens=capture_count,
-            long_term_memory=long_term_memory,
-            request_instruction=(
+        )
+
+    try:
+        planning = await ask_model(build_planning_request)
+        if isinstance(planning, AgentLoopResult):
+            return planning
+        try:
+            plan = parse_execution_plan(planning[0])
+        except ValueError:
+            return result("failed", "invalid_plan")
+        memory = ShortTermMemory(execution=execution, plan=plan)
+        steps_by_id = {step.step_id: step for step in plan.steps}
+
+        while len(completed_step_ids) < len(plan.steps):
+            ready = memory.progress.ready_step_ids
+            if not ready:
+                return result("blocked", "no_ready_step")
+            step = steps_by_id[ready[0]]
+            instruction = (
                 f"Action phase. Selected step: {step.step_id}. "
                 'Return {"kind":"tool","name":"...","arguments":{...}} '
                 'or {"kind":"blocked","reason":"..."} as JSON. '
                 f"Selected step instruction: {step.instruction}"
-            ),
-        )
-        response, advertised_names = await ask_model(request)
-        decision = parse_agent_decision(response)
-        if isinstance(decision, FinalDecision):
-            raise RuntimeError("Final decision before all steps were verified")
-        if isinstance(decision, BlockedDecision):
-            raise RuntimeError("Model reported blocked work")
-
-        denial = budget.admit_tool(decision=decision)
-        if denial is not None:
-            raise RuntimeError(f"Tool admission denied: {denial}")
-        if decision.name in advertised_names:
-            outcome = await dispatch_tool_result(
-                decision.name,
-                decision.arguments,
-                handlers=handlers,
-                granted_permissions=execution.get_grants(),
             )
-        else:
-            outcome = tool_failure("TOOL_UNAVAILABLE")
-        if outcome["ok"] is False:
-            memory.record_tool(step_id=step.step_id, outcome=outcome, completed=False)
-            raise RuntimeError(f"Tool call failed: {outcome['error']['code']}")
+            action = await ask_model(
+                lambda: memory.build_request(
+                    count_tokens=capture_count,
+                    long_term_memory=long_term_memory,
+                    request_instruction=instruction,
+                )
+            )
+            if isinstance(action, AgentLoopResult):
+                return action
+            response, advertised_names = action
+            try:
+                decision = parse_agent_decision(response)
+            except ValueError:
+                return result("failed", "invalid_decision")
+            if isinstance(decision, FinalDecision):
+                return result("failed", "premature_final")
+            if isinstance(decision, BlockedDecision):
+                return result("blocked", "model_blocked")
 
-        verified = verify_effect(execution, step, decision, outcome)
-        memory.record_tool(step_id=step.step_id, outcome=outcome, completed=verified is True)
-        if type(verified) is not bool:
-            raise TypeError("Effect verifier must return bool")
-        if not verified:
-            raise RuntimeError("Tool effect was not verified")
+            denial = budget.admit_tool(decision=decision)
+            if denial is not None:
+                return result("budget_exhausted", "budget_denied")
+            if decision.name in advertised_names:
+                outcome = await dispatch_tool_result(
+                    decision.name,
+                    decision.arguments,
+                    handlers=handlers,
+                    granted_permissions=execution.get_grants(),
+                )
+            else:
+                outcome = tool_failure("TOOL_UNAVAILABLE")
+            if outcome["ok"] is False:
+                memory.record_tool(step_id=step.step_id, outcome=outcome, completed=False)
+                return result("failed", "tool_error", tool_error_code=outcome["error"]["code"])
 
-    final_request = memory.build_request(
-        count_tokens=capture_count,
-        long_term_memory=long_term_memory,
-        request_instruction=_FINAL_INSTRUCTION,
-    )
-    response, _ = await ask_model(final_request)
-    final = parse_agent_decision(response)
-    if isinstance(final, BlockedDecision):
-        raise RuntimeError("Model reported blocked work")
-    if isinstance(final, ToolDecision):
-        raise RuntimeError("Tool proposal after all steps were verified")
-    return AgentLoopResult(
-        answer=final.answer,
-        completed_step_ids=memory.progress.completed_step_ids,
-        budget=budget.snapshot,
-    )
+            try:
+                verified = verify_effect(execution, step, decision, outcome)
+            except Exception:
+                return result("failed", "verifier_failed")
+            memory.record_tool(step_id=step.step_id, outcome=outcome, completed=verified is True)
+            if verified is True:
+                completed_step_ids = memory.progress.completed_step_ids
+            elif verified is False:
+                return result("failed", "effect_unverified")
+            else:
+                return result("failed", "verifier_failed")
+
+        final_reply = await ask_model(
+            lambda: memory.build_request(
+                count_tokens=capture_count,
+                long_term_memory=long_term_memory,
+                request_instruction=_FINAL_INSTRUCTION,
+            )
+        )
+        if isinstance(final_reply, AgentLoopResult):
+            return final_reply
+        try:
+            final = parse_agent_decision(final_reply[0])
+        except ValueError:
+            return result("failed", "invalid_decision")
+        if isinstance(final, BlockedDecision):
+            return result("blocked", "model_blocked")
+        if isinstance(final, ToolDecision):
+            return result("failed", "unexpected_tool")
+        return result("completed", "final_answer", answer=final.answer)
+    except asyncio.CancelledError:
+        raise AgentLoopCancelled(result("cancelled", "cancelled")) from None
+    except Exception:
+        return result("failed", "dependency_failed")
