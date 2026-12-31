@@ -39,5 +39,5 @@ select = ["E4", "E7", "E9", "F", "I"]
 typeCheckingMode = "standard"
 failOnWarnings = true
 pythonVersion = "3.11"
-include = ["src", "tests", "scripts"]
+include = ["src", "tests", "scripts","examples"]
 extraPaths = ["src"]
