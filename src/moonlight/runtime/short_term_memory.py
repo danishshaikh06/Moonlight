@@ -83,8 +83,9 @@ class ShortTermMemory:
         count_tokens: Callable[[ModelRequest], int],
         recent_count: int = MAX_MEMORY_RECORDS,
         long_term_memory: LongTermMemory | None = None,
+        request_instruction: str | None = None,
     ) -> ModelRequest:
-        """Build and count a fresh request with optional scoped project knowledge."""
+        """Build and count a fresh request with optional project knowledge and instruction."""
         if type(recent_count) is not int:
             raise TypeError("Invalid recent count")
         if not 0 <= recent_count <= MAX_MEMORY_RECORDS:
@@ -107,6 +108,8 @@ class ShortTermMemory:
                     f"Step {record.step_id} | action={record.action}"
                     f" | observation={record.observation} | completed={completion}"
                 )
+        if request_instruction is not None:
+            facts.append(request_instruction)
 
         context = replace(self._execution.context, facts=tuple(facts))
         return build_model_request(
