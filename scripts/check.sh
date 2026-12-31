@@ -97,8 +97,8 @@ run_phase() {
     fi
 }
 
-run_phase 'Lint' ruff check src tests scripts
-run_phase 'Formatting' ruff format --check src tests scripts
+run_phase 'Lint' ruff check src tests scripts examples
+run_phase 'Formatting' ruff format --check src tests scripts examples
 run_phase 'Types' basedpyright
 run_phase 'Tests' python scripts/run_tests.py
 
