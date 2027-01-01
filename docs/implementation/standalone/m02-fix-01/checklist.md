@@ -2,13 +2,15 @@
 
 **LOCKED · Checklist revision 1 · One standalone task · Approved by Dan on 1 January 2027**
 
-On 1 January 2027 Dan withdrew approval of the F1-only draft and requested all three [Module 02 findings](../../module-02/known-issues.md) in one task. The existing [Task 01 contract](task-01/task.md) revision 1 is withdrawn. It grants no authority to start work. The locked Module 02 checklist and its 12 accepted tasks remain unchanged.
+**Task 01 status · COMPLETED · Accepted by Dan**
+
+On 1 January 2027 Dan withdrew approval of the F1-only draft and requested all three [Module 02 findings](../../module-02/known-issues.md) in one task. The withdrawal applied to revision 1 of the [Task 01 contract](task-01/task.md). The locked Module 02 checklist records 12 accepted tasks.
 
 ## Objective and baseline
 
 Make the offline authentication demonstration detect a missing dependency, reject incorrect reservation totals and enforce its responder’s declared output allowance. Dan can then assess the plan and accounting from the same run before relying on them in later workflows.
 
-Inspected local `main` at `8059586e6b38720303c87c9dca8624e978a349c3`. The [verification report](../../module-02/verification_report.md) identified these gaps after Task 12. The [completion record](../../module-02/checklist_completion_summary.md) reports 303 passing tests and 19 demonstration scenarios. These are historical results. All three findings remain open.
+The planning baseline was local `main` at `8059586e6b38720303c87c9dca8624e978a349c3`. The [verification report](../../module-02/verification_report.md) identified the three open findings after Task 12. The [completion record](../../module-02/checklist_completion_summary.md) reports the baseline of 303 passing tests and 19 demonstration scenarios.
 
 ## Ordered checklist
 
@@ -57,3 +59,8 @@ Expect exit 0 for each command, all four check phases passing, all 303 baseline 
 2. On Dan’s request, the planner revises `task-01/task.md` for all three findings. Dan reviews that revision before the coding agent prepares `task-01/task_summary.md` and stops for separate implementation approval.
 3. After implementation and Dan’s verification, the coding agent writes `task-01/task_completed_summary.md` and stops for independent review and Dan’s acceptance.
 4. Only after Dan separately authorizes documentation may the coding agent update this checklist and prepare `checklist_completion_summary.md`. Preserve prior decisions and record evidence for each finding. Dan controls issue status and progression.
+5. Dan approved contract revision 2 for the combined scope, then separately approved implementation against the [understanding report](task-01/task_summary.md).
+6. The [completion report](task-01/task_completed_summary.md) recorded **COMPLETED** at `eefb127b61ad2852a4c465946facfb149592112f`. F1 verified the exact prerequisite graph. F2 and T12-09 verified the reservation totals for all 19 scenarios and rejection of corrupted evidence before output. F3 verified the exact-fit and overflow outcomes with both model reservations retained. Dan’s full check and focused suite passed 306 and 14 tests, respectively. Both commands exited `0`. PR #14 passed all four phases and retained all 303 baseline test IDs. [PR #14 checks](https://github.com/danishshaikh06/Moonlight/actions/runs/53125869327/job/164511272527?pr=14)
+7. Planner review. Dan confirmed that the planner reviewed Task 01 and recommended acceptance.
+8. Dan’s acceptance. Dan explicitly accepted Task 01.
+9. Documentation authorization. Dan authorized updates to this checklist and the [checklist completion summary](checklist_completion_summary.md).
