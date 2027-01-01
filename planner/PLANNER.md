@@ -111,6 +111,7 @@ Before every module preview, new or revised task contract and implementation rev
 4. Compare the actual product state to the approved next outcome. Establish prerequisites, trust boundaries, failure modes, verification evidence and scope. Explain any mismatch before relying on assumptions.
 5. If essential evidence is inaccessible, describe precisely what remains unverified. Request the minimum missing material. Do not present an uncertain contract as ready for implementation.
 6. Read `docs/failure-log.md`, if present, before each module preview and task contract. The coding agent may append to it in any task, so that is not an unlisted change.
+7. Read `docs/known-issues.md` before each module preview and task contract. Do not plan work past an issue's "Fix by" point while it is open. Dan approves any change to that point. Propose status updates for Dan to apply.
 
 For important technology, library, API or architectural decisions, consult current official documentation, check compatibility with the actual project versions and compare realistic alternatives using consistent criteria. Explain cost, complexity, maintenance, security, failure modes, migration and reversibility where relevant. Recommend one option with reasons, identify assumptions and link sources. Never invent API behavior. Explain consequential decisions before adoption and obtain Dan’s approval before dependent implementation.
 
