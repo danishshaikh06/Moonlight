@@ -31,6 +31,18 @@ def matches_fresh_write(
     return len(records) == position + 1 and records[position] == expected
 
 
+def _bound_offline_responder(
+    respond: Callable[[ModelRequest], Awaitable[str]], output_allowance: int
+) -> Callable[[ModelRequest], Awaitable[str]]:
+    async def respond_within_allowance(request: ModelRequest) -> str:
+        reply = await respond(request)
+        if len(reply) > output_allowance:
+            raise ValueError("Offline reply exceeds its output allowance")
+        return reply
+
+    return respond_within_allowance
+
+
 async def checkpoint() -> dict[str, object]:
     scope = ("checkpoint", "authentication", "plan-authentication", "planning.planner")
     run_id, project_id, task_id, agent_id = scope
@@ -151,7 +163,7 @@ async def checkpoint() -> dict[str, object]:
         limits=limits,
         handlers={"create_task": create_task},
         count_tokens=count_tokens,
-        respond=respond,
+        respond=_bound_offline_responder(respond, execution.reserved_output_tokens),
         verify_effect=verify_effect,
     )
     if (
@@ -243,6 +255,13 @@ class DemonstrationRow(TypedDict):
     tokens: int
     cost_units: int
     knowledge_seen: bool
+
+
+@dataclass(frozen=True)
+class _ReservationEvidence:
+    scenario: str
+    input_lengths: tuple[int, ...]
+    output_allowance: int
 
 
 @dataclass(frozen=True)
@@ -423,7 +442,9 @@ async def _cancel_after_write(
             child.exception()
 
 
-async def _run_scenario(scenario: str, store: LongTermMemory) -> DemonstrationRow:
+async def _run_scenario(
+    scenario: str, store: LongTermMemory
+) -> tuple[DemonstrationRow, _ReservationEvidence]:
     scope = _scope(scenario)
     trace: list[str] = []
     discrepancies: list[str] = []
@@ -542,7 +563,7 @@ async def _run_scenario(scenario: str, store: LongTermMemory) -> DemonstrationRo
             limits=limits,
             handlers={"create_task": create_task},
             count_tokens=count_tokens,
-            respond=respond,
+            respond=_bound_offline_responder(respond, execution.reserved_output_tokens),
             verify_effect=verify_effect,
             long_term_memory=store if scenario in ("success", "other_project") else None,
             clock_ns=lambda: clock,
@@ -559,16 +580,18 @@ async def _run_scenario(scenario: str, store: LongTermMemory) -> DemonstrationRo
 
     # Model entry and the matched count identify admitted requests. Denied builds can still be counted.
     model_calls = len(delivered)
-    input_total = sum(len(request) for request in counted[:model_calls])
+    input_lengths = tuple(len(request) for request in counted[:model_calls])
+    input_total = sum(input_lengths)
     budget = result.budget
-    reserved_output = _RESERVE * model_calls
+    output_allowance = execution.reserved_output_tokens
+    reserved_output = output_allowance * model_calls
     if (
         budget.tokens != input_total + reserved_output
         or budget.cost_units != input_total + 2 * reserved_output
     ):
         raise RuntimeError("Unexpected demonstration reservations")
 
-    return {
+    row: DemonstrationRow = {
         "scenario": scenario,
         "status": result.status,
         "reason": result.reason,
@@ -584,25 +607,52 @@ async def _run_scenario(scenario: str, store: LongTermMemory) -> DemonstrationRo
         "cost_units": budget.cost_units,
         "knowledge_seen": any(_APPROVED_FACT in request for request in delivered),
     }
+    return row, _ReservationEvidence(scenario, input_lengths, output_allowance)
 
 
-async def demonstrate() -> list[DemonstrationRow]:
+async def _collect_demonstration() -> tuple[list[DemonstrationRow], list[_ReservationEvidence]]:
     source = _execution(
         _scope("knowledge-source"), lambda _run, _project, _task, _agent: frozenset()
     )
     store = LongTermMemory(execution=source)
     store.remember(execution=source, fact=_APPROVED_FACT, approved=True)
-    return [await _run_scenario(scenario, store) for scenario in _EXPECTED]
+    rows: list[DemonstrationRow] = []
+    evidence: list[_ReservationEvidence] = []
+    for scenario in _EXPECTED:
+        row, reservations = await _run_scenario(scenario, store)
+        rows.append(row)
+        evidence.append(reservations)
+    return rows, evidence
 
 
-def _validate_report(rows: Sequence[DemonstrationRow]) -> None:
-    if [row["scenario"] for row in rows] != list(_EXPECTED):
+async def demonstrate() -> list[DemonstrationRow]:
+    rows, evidence = await _collect_demonstration()
+    _validate_report(rows, evidence)
+    return rows
+
+
+def _validate_report(
+    rows: Sequence[DemonstrationRow], evidence: Sequence[_ReservationEvidence]
+) -> None:
+    scenarios = list(_EXPECTED)
+    if [row["scenario"] for row in rows] != scenarios:
         raise RuntimeError("Unexpected demonstration scenarios")
-    for row in rows:
+    if [reservations.scenario for reservations in evidence] != scenarios:
+        raise RuntimeError("Unexpected demonstration reservation evidence")
+    for row, reservations in zip(rows, evidence, strict=True):
         scenario = row["scenario"]
         expected = _EXPECTED[scenario]
         record_ids = _STEP_IDS[: expected.completed + int(expected.interrupted_write)]
         model_calls = expected.trace.count("model")
+        if (
+            len(reservations.input_lengths) != model_calls
+            or any(type(length) is not int or length <= 0 for length in reservations.input_lengths)
+            or type(reservations.output_allowance) is not int
+            or reservations.output_allowance <= 0
+        ):
+            raise RuntimeError("Unexpected demonstration reservation evidence")
+        input_total = sum(reservations.input_lengths)
+        reserved_output = reservations.output_allowance * len(reservations.input_lengths)
         counters = (
             row["model_calls"],
             row["handler_calls"],
@@ -625,8 +675,8 @@ def _validate_report(rows: Sequence[DemonstrationRow]) -> None:
             or row["verifier_calls"] != expected.trace.count("verify")
             or row["admitted_steps"] != expected.admissions
             or row["knowledge_seen"] is not (scenario == "success")
-            or (row["tokens"] <= _RESERVE * model_calls if model_calls else row["tokens"] != 0)
-            or row["cost_units"] != row["tokens"] + _RESERVE * model_calls
+            or row["tokens"] != input_total + reserved_output
+            or row["cost_units"] != input_total + 2 * reserved_output
         ):
             raise RuntimeError("Unexpected demonstration report evidence")
 
@@ -643,7 +693,6 @@ def main(args: Sequence[str]) -> int:
         case ("demonstrate",):
             try:
                 rows = asyncio.run(demonstrate())
-                _validate_report(rows)
                 output = json.dumps(rows, separators=(",", ":"))
                 if any(
                     value in output for value in (_PRIVATE_MARKER, _APPROVED_FACT, _FINAL_ANSWER)
