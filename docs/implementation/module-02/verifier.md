@@ -29,6 +29,12 @@ The CI merge commit was unavailable in local Git. [GitHub’s comparison](https:
 
 [Check phases](../../../scripts/check.sh#L100-L108) include lint, formatting, types and tests. [Test discovery](../../../scripts/run_tests.py#L6-L37) includes integration tests and rejects empty discovery, count mismatches, skips, expected failures and unsuccessful runs. The independent review was read-only. The reviewer ran no tests and made no Git changes.
 
+### Verifier merge and CI
+
+- [CI run 53114056186, job 164474190652](https://github.com/danishshaikh06/Moonlight/actions/runs/53114056186/job/164474190652)
+- Checkout SHA `144f21988c360d6c1f811f9b188bbe056223e985`
+- `144f219 (HEAD -> main, origin/main) Merge pull request #13 from danishshaikh06/module-02-verifier`
+
 ## 2. Findings
 
 ### F1 — The integration tests can miss a broken demonstration dependency graph
