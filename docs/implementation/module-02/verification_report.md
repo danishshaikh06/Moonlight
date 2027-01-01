@@ -248,3 +248,13 @@ The target excludes implementing authentication, isolated workspace execution, r
 **Satisfied with gaps.** Module 02 delivers a bounded single-agent runtime that can plan work, execute authorized tools, verify planning effects and stop with inspectable evidence. The reviewer recommended accepting the offline capability, recording F1 and F2 as test improvements and carrying F3 forward to responder integration.
 
 **Dan approved Module 02.** This decision applies to Module 02 only. Progression to Module 03 requires separate authorization.
+
+## Follow-up 2027-01-01
+
+[PR #14](https://github.com/danishshaikh06/Moonlight/pull/14) merged [fix commit `eefb127`](https://github.com/danishshaikh06/Moonlight/commit/eefb127b61ad2852a4c465946facfb149592112f) into `main` at [`2cfeae6`](https://github.com/danishshaikh06/Moonlight/commit/2cfeae6d69b4802cd3dfbb4d096a388c02e2359b). [CI run 53126527338](https://github.com/danishshaikh06/Moonlight/actions/runs/53126527338/job/164513263813) passed all four phases at `27a8b3697e3709d26b91a4934b938e70911075bf`. All 306 tests passed, including the 303 baseline tests and F1–F3. The tested implementation matched the merged files.
+
+| ID | Result | Evidence |
+|---|---|---|
+| F1 | Fixed | [F1](../../../tests/integration/test_module_02_agent.py#L321-L331) parses the success reply and compares every prerequisite with independent expectations. Removing either review dependency fails the assertion even if execution order stays unchanged. |
+| F2 | Fixed | The [validator](../../../examples/module_02_agent.py#L634-L681) recalculates both totals from admitted request lengths and the output allowance. [T12-09](../../../tests/integration/test_module_02_agent.py#L421-L471) increments both totals together and requires exit 1, empty stdout and a fixed diagnostic. |
+| F3 | Fixed for offline replies | Both [checkpoint](../../../examples/module_02_agent.py#L166) and [demonstration](../../../examples/module_02_agent.py#L566) enforce the configured character allowance. [F3](../../../tests/integration/test_module_02_agent.py#L350-L419) accepts 600 characters and rejects 601 before parsing, retaining both admissions. [Live adapters remain responsible for provider token limits](../../../src/moonlight/runtime/agent_loop.py#L87-L96). |

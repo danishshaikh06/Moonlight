@@ -11,10 +11,10 @@ The reviewer inspected the code and existing results without running tests or mu
 | Requirement | Status | Evidence |
 |---|---|---|
 | The demonstration requires both API and UI before review | Met | [Current plan](../../../examples/module_02_agent.py#L196-L202) and [D04](../../../tests/runtime/test_dependency_evaluation.py#L106-L113) |
-| Integration tests independently detect a missing prerequisite in the demonstration plan | Not met | [Plan generator](../../../examples/module_02_agent.py#L337-L355) and [verifier](../../../examples/module_02_agent.py#L513-L529) share the same definition. [T12-01](../../../tests/integration/test_module_02_agent.py#L222-L231) checks the resulting order. |
+| Integration tests independently detect a missing prerequisite in the demonstration plan | Closed, PR #14 | [Plan generator](../../../examples/module_02_agent.py#L337-L355) and [verifier](../../../examples/module_02_agent.py#L513-L529) share the same definition. [T12-01](../../../tests/integration/test_module_02_agent.py#L222-L231) checks the resulting order. |
 | The budget reserves the configured output allowance | Met | [Model admission](../../../src/moonlight/runtime/execution_budget.py#L100-L122) |
-| Actual generated output stays within that allowance | Unverified | [Responder call](../../../src/moonlight/runtime/agent_loop.py#L117-L132) and [Task 09 assumptions](task-09/task.md#L191) |
-| Report validation detects matching errors in token and cost totals | Not met | [Report validator](../../../examples/module_02_agent.py#L598-L631), [accounting assertions](../../../tests/integration/test_module_02_agent.py#L216-L220) and [T12-09](../../../tests/integration/test_module_02_agent.py#L313-L338) |
+| Actual generated output stays within that allowance | Closed, PR #14 | [Responder call](../../../src/moonlight/runtime/agent_loop.py#L117-L132) and [Task 09 assumptions](task-09/task.md#L191) |
+| Report validation detects matching errors in token and cost totals | Closed, PR #14 | [Report validator](../../../examples/module_02_agent.py#L598-L631), [accounting assertions](../../../tests/integration/test_module_02_agent.py#L216-L220) and [T12-09](../../../tests/integration/test_module_02_agent.py#L313-L338) |
 
 ## Findings
 
