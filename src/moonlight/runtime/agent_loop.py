@@ -86,6 +86,11 @@ async def run_agent_loop(
 ) -> AgentLoopResult:
     """Run one plan with sequential admissions and application-verified effects.
 
+    Callers must bind the responder to the execution's output allowance in
+    units compatible with request counting. The loop charges the full output
+    reservation at admission and reports reservations in its budget snapshot.
+    A live adapter must enforce the generation cap in provider tokens.
+
     Duration is checked at admission. Cancellation delivered after budget setup
     propagates as AgentLoopCancelled, with evidence at the immediate loop boundary.
     """
