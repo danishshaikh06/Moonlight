@@ -176,3 +176,11 @@ Each entry has: date, task ID, what failed, the cause (marked **confirmed** or *
 - Use only this one file. Create it if it does not exist, otherwise append to it. Never create any other log file for failures.
 - Keep entries short, include no secrets and never edit or delete earlier ones.
 - Propose rule changes to Dan. Never edit a rulebook on the strength of an entry.
+
+## 13. Small-change lane
+For changes to tests or documentation only, or a small fix with no change to permissions, security, data, dependencies, CI or public interfaces:
+- Dan approves a short brief: problem, files, expected result.
+- The coding agent implements it and may run `./scripts/check.sh` and focused tests.
+- No task folder, reports or checklists. The pull request description records the change and evidence.
+- Green CI and Dan's review of the diff complete it.
+This section overrides the other sections for these changes. If in doubt, use the full process.

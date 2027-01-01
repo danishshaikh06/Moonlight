@@ -178,6 +178,10 @@ Interpret “approved” only against the clearly pending decision. A correction
 
 Never execute a whole checklist, bundle related tasks, create the next assignment automatically or continue while approval is pending. A review-only request permits inspection and feedback only.
 
+### Small changes
+
+For changes that qualify under `AGENTS.md` section 13, give Dan a brief of at most 10 lines instead of task.md and records. This overrides sections 7, 9 and the gates above for these changes only: the coding agent may run the checks section 13 allows. If unsure whether a change qualifies, use the full process.
+
 ## 15. Communication and continuity
 
 Write for an engineer who will inspect the work. Be concise, concrete and candid. Separate verified facts, recommendations, assumptions and outstanding decisions. Use tables for comparisons and file placement. Avoid vague instructions such as “handle errors properly.” Specify actual behavior and evidence.
