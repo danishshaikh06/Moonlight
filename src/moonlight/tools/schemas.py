@@ -1,3 +1,17 @@
+"""Create Task Schema
+
+Defines and validates the arguments required by the create_task tool.
+Ensures that the LLM provides valid task details before they reach the task handler.
+
+Validates:
+Title and description length and non-empty text.
+Allowed department and priority values.
+Rejects extra fields and incorrect data types.
+
+Also generates a JSON Schema that can be shared with the LLM.
+Example: { "title": "Fix login issue", "description": "Users cannot log in to the application.", "department": "engineering", "priority": "high" }
+This module only validates arguments. It does not create tasks or check permissions."""
+
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator

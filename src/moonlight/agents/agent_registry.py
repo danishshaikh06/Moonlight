@@ -1,3 +1,20 @@
+"""Agent Registry
+
+Defines and stores the available agents and their static information.
+
+Each agent has:
+agent_id: Unique agent identifier.
+role: Agent's role.
+responsibility: What the agent is responsible for.
+system_prompt: Instructions given to the LLM.
+
+The registry is read-only and prevents duplicate agent IDs.
+
+Example: { "agent_id": "planning.planner", "role": "planner", "responsibility": "Break objectives into actionable steps.", "system_prompt": "Plan the assigned work using supplied facts." }
+
+The resolve_agent() function retrieves an agent's definition using its ID.
+This module only defines agent identities and instructions. It does not manage permissions or execute tools."""
+
 from collections.abc import Mapping
 from dataclasses import dataclass
 from types import MappingProxyType

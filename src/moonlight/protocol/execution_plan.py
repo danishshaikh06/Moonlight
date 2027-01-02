@@ -1,3 +1,18 @@
+"""Execution Plan Schema
+
+Defines and validates the execution plan proposed by the LLM.
+Ensures that the plan contains valid steps, unique IDs, and correctly defined dependencies without circular dependencies.
+
+Each step contains:
+step_id: Unique identifier.
+instruction: What needs to be done.
+depends_on: Steps that must be completed first.
+
+Example: { "steps": [ { "step_id": "step_1", "instruction": "Design the database schema", "depends_on": [] }, { "step_id": "step_2", "instruction": "Implement database models", "depends_on": ["step_1"] } ] }
+
+Also provides functions to parse and validate an LLM-generated plan and generate its JSON Schema.
+This module only validates the proposed plan. It does not execute steps or manage their actual completion."""
+
 from graphlib import CycleError, TopologicalSorter
 from typing import Annotated, Any, Self
 

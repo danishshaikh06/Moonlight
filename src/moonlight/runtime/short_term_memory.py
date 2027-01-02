@@ -1,3 +1,22 @@
+"""Short-Term Memory
+
+Maintains a bounded history of tool attempts and verified task progress for a single agent run and execution plan.
+It records tool outcomes, tracks completed steps, and provides recent history as context for future LLM requests.
+It can also include relevant project knowledge from LongTermMemory.
+
+Example memory record: { "step_id": "step_1", "action": "tool", "observation": "{"ok":true}", "completed": true }
+
+The build_request() method combines:
+Original task facts.
+Completed steps.
+Recent tool attempts.
+Optional long-term project knowledge.
+Additional instructions.
+
+It then builds a fresh model request within the token budget.
+Memory is limited to 16 recent records. Only verified successful attempts can advance task progress.
+This module tracks progress and provides context. It does not independently authorize or execute tools."""
+
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 from typing import Literal

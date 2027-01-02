@@ -1,3 +1,14 @@
+"""Model Request Builder
+
+Builds the structured request that will be sent to the LLM.
+It collects the agent's system instructions, role, task information, facts, and tools for which the agent has effective permissions.
+It also validates the token budget to ensure the request fits within the model's context window.
+
+Example request: { "system": "You are a planning agent.", "role": "planner", "task": { "objective": "Complete project planning", "assignment": "Create a development task", "facts": ["Project deadline is next week"] }, "tools": [ { "name": "create_task", "description": "Create a new task", "input_schema": {} } ] }
+
+Only tools allowed by the agent's effective permissions are included.
+This module prepares the request but does not call the LLM or execute tools. The resulting request is passed to the model responder."""
+
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any, TypedDict

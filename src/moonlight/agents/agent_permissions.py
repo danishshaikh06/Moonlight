@@ -1,3 +1,17 @@
+"""Agent Permission Manager
+
+Defines the maximum permissions for each agent and calculates its effective permissions using the current application grants.
+An agent can only perform actions allowed by both its policy and the permissions granted by the application.
+
+Example: { "planning.planner": ["tasks:create"], "quality.reviewer": [] }
+
+If the application grants: {"tasks:create"}
+The planner receives: {"tasks:create"}
+The reviewer receives: set()
+
+Permissions are calculated using set intersection. This ensures agents cannot exceed their assigned policy or application grants.
+Permissions should be recalculated before tool execution so that revoked grants are respected."""
+
 from collections.abc import Mapping
 from types import MappingProxyType
 

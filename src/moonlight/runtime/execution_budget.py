@@ -1,3 +1,23 @@
+"""Execution Budget
+
+Controls how many resources an agent can consume during a run.
+
+It enforces limits on:
+Maximum execution steps.
+Total input and output tokens.
+Execution cost.
+Total execution duration.
+Consecutive repeated tool calls.
+
+Before each model call or tool dispatch, the budget checks whether the operation is allowed and reserves the required resources.
+
+Example: { "max_steps": 20, "max_tokens": 10000, "max_cost_units": 50000, "max_duration_ns": 60000000000, "max_consecutive_tool_calls": 3, "input_cost_per_token": 2, "output_cost_per_token": 5 }
+
+Example: If a model request uses 30 input tokens and reserves 20 output tokens, the budget reserves 50 tokens in total.
+The BudgetSnapshot tracks consumed reservations and the reason execution must stop, such as "tokens", "duration", or "repetition".
+Reservations are irreversible, even if an admitted operation fails or is cancelled.
+This module controls resource limits, not tool permissions or actual tool execution."""
+
 import json
 import time
 from collections.abc import Callable

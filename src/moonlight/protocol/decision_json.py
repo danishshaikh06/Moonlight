@@ -1,3 +1,18 @@
+"""Decision JSON Decoder
+
+Safely decodes the JSON response received from the LLM.
+
+It ensures that:
+The response is a string within the maximum size limit.
+The JSON contains unique keys.
+Numbers are finite (no NaN or Infinity).
+The decoded result is a JSON object (dictionary).
+
+Example input: { "name": "create_task", "arguments": { "title": "Fix login issue", "description": "Users cannot log in.", "department": "engineering", "priority": "high" } }
+
+Returns the decoded dictionary for further validation by the tool-calling workflow.
+This module only handles safe JSON decoding. It does not validate tool names, permissions, or tool arguments."""
+
 import json
 from math import isfinite
 from typing import Any, NoReturn

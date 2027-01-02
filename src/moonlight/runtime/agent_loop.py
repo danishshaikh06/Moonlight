@@ -1,3 +1,27 @@
+"""Agent Loop
+
+Main execution controller that manages an agent's complete lifecycle.
+It coordinates planning, execution, tool calls, memory, verification, and final response generation.
+
+Main workflow:
+Ask the LLM to generate an execution plan.
+Validate the generated plan.
+Select a ready step based on dependencies.
+Ask the LLM which tool to use for that step.
+Check execution budgets and permissions.
+Dispatch the tool and execute its handler.
+Verify whether the action actually succeeded.
+Update short-term memory and completed steps.
+Repeat until all steps are completed.
+Ask the LLM to generate the final answer.
+
+Example execution plan: { "steps": [ { "step_id": "step_1", "instruction": "Inspect authentication", "depends_on": [] }, { "step_id": "step_2", "instruction": "Implement JWT authentication", "depends_on": ["step_1"] } ] }
+
+Example final result: { "status": "completed", "reason": "final_answer", "answer": "JWT authentication implemented successfully." }
+
+The loop also handles failures, blocked steps, cancellation, invalid decisions, and exhausted execution budgets.
+Tool success alone does not mark a step complete. The application must independently verify the effect before progress is updated."""
+
 import asyncio
 import time
 from collections.abc import Awaitable, Callable, Mapping
