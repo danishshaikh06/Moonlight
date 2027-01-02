@@ -1,3 +1,24 @@
+"""Long-Term Memory
+
+Stores approved knowledge facts for a specific project and agent.
+
+It provides three main operations:
+remember(): Store a new approved fact.
+recall(): Retrieve previously stored facts.
+forget(): Remove a previously stored fact.
+
+Each fact must be:
+Approved by trusted application code.
+Non-empty and printable.
+Maximum 512 characters.
+
+Memory is limited to 16 unique facts per project and agent.
+
+Example: { "project_id": "project_01", "agent_id": "planning.planner", "facts": [ "The backend uses FastAPI", "Authentication currently uses session tokens" ] }
+
+Access is restricted to the same project and agent that own the memory scope.
+This implementation stores facts in memory within a single process. It does not provide permanent database storage."""
+
 from moonlight.runtime.execution_context import AgentExecutionContext
 
 MAX_KNOWLEDGE_FACTS = 16

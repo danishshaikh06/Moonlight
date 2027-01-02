@@ -1,3 +1,18 @@
+"""Tool Dispatcher
+
+Handles authorization, argument validation, tool execution, and result formatting.
+It looks up tools in the registry, checks permissions, validates arguments using Pydantic, and executes the corresponding Python handler.
+It also converts execution results into standardized success or failure responses.
+
+Example tool call: { "name": "create_task", "arguments": { "title": "Fix login issue", "description": "Users cannot log in to the application.", "department": "engineering", "priority": "high" } }
+
+Example internal success result: { "ok": true, "result": { "message": "Task created successfully" } }
+
+Example public response: { "ok": true }
+
+Only authorized tools can execute. Invalid arguments and execution errors produce predefined failure codes. Successful handler data remains internal and is hidden during serialization.
+The LLM requests tools, but the application executes the actual Python handler functions."""
+
 import json
 from collections.abc import Awaitable, Callable, Mapping
 from typing import Any, Literal, TypedDict

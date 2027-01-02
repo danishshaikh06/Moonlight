@@ -1,3 +1,21 @@
+"""Agent Execution Context
+
+Manages the trusted execution environment for a single agent run.
+
+It binds together:
+Run, project and task identifiers.
+Agent identity and task context.
+Current application permission grants.
+Model context window and output token limits.
+Tool handlers and model responder.
+
+The get_grants() method retrieves current application grants and calculates the agent's effective permissions.
+The run_turn() method starts one tool-calling turn using the configured context, permissions and handlers.
+
+Example: { "run_id": "run_001", "agent_id": "planning.planner", "project_id": "project_01", "task_id": "task_01", "context_window_tokens": 8000, "reserved_output_tokens": 1000 }
+
+This module connects agent configuration, permission management and tool execution into one execution flow."""
+
 from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import InitVar, dataclass, field
 

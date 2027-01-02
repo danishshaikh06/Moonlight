@@ -1,3 +1,22 @@
+"""Agent Decision Schema
+
+Defines and validates the different types of decisions the LLM can return during agent execution.
+
+Three decision types are supported:
+ToolDecision: Proposes a tool call.
+FinalDecision: Proposes the final answer.
+BlockedDecision: Reports an obstacle preventing progress.
+
+Example tool decision: { "kind": "tool", "name": "create_task", "arguments": { "title": "Fix login issue" } }
+
+Example final decision: { "kind": "final", "answer": "The task has been completed." }
+
+Example blocked decision: { "kind": "blocked", "reason": "Missing project information." }
+
+The parse_agent_decision() function decodes and validates the LLM response using the appropriate Pydantic model.
+The agent loop uses these decisions to determine what happens next.
+Important: This module validates the decision structure only. It does not authorize or execute tool calls."""
+
 from typing import TYPE_CHECKING, Annotated, Any, Literal, cast
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, TypeAdapter

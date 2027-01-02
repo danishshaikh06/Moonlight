@@ -1,3 +1,19 @@
+"""Dependency Evaluator
+
+Evaluates task dependencies and groups plan steps into ready, blocked, and completed steps.
+
+A step is:
+Ready: All its prerequisites are completed.
+Blocked: One or more prerequisites are incomplete.
+Completed: Its completion is already recorded.
+
+Example: { "completed_step_ids": ["step_1"] }
+For a plan where step_2 depends on step_1:
+{ "ready_step_ids": ["step_2"], "blocked_step_ids": [], "completed_step_ids": ["step_1"] }
+
+Validates the completion snapshot to prevent unknown, duplicate, or inconsistent completed step IDs.
+This module only evaluates dependencies. It does not execute steps or mark them as completed."""
+
 from dataclasses import dataclass
 
 from moonlight.protocol.execution_plan import MAX_STEP_ID_CHARS, ExecutionPlan

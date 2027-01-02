@@ -1,3 +1,24 @@
+"""Tool Turn Orchestrator
+
+Coordinates one complete interaction between the LLM and the tool execution system.
+
+Main responsibilities:
+
+Build the model request with available tools and permissions.
+Send the request to the LLM.
+Decode and validate the LLM's JSON tool decision.
+Check that the requested tool was originally advertised.
+Pass the tool call to the dispatcher.
+Serialize and return the final result.
+
+Example LLM response: { "name": "create_task", "arguments": { "title": "Fix login issue", "description": "Users cannot log in to the application.", "department": "engineering", "priority": "high" } }
+
+Example final response: { "ok": true }
+
+Only one tool can be executed per turn. Permissions are checked again before dispatch.
+
+This module orchestrates the tool-calling process but does not define tools or implement their actual handler functions."""
+
 from collections.abc import Awaitable, Callable, Mapping
 from typing import Any
 

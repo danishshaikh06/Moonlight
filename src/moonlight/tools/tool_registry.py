@@ -1,3 +1,17 @@
+"""Tool Registry
+
+Defines the available tools, their argument schemas, and required permissions.
+
+Each tool has:
+Description: What the tool does.
+args_model: Pydantic model for argument validation.
+schema_factory: Generates the tool's JSON Schema.
+required_permission: Permission needed to execute the tool.
+
+Also provides helper functions to validate granted permissions and check whether a tool is authorized.
+Example: { "create_task": { "description": "Create a Moonlight task", "required_permission": "tasks:create" } }
+The registry is read-only. It defines tool information but does not execute tools. Actual execution is handled by the dispatcher."""
+
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from types import MappingProxyType
